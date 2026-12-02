@@ -1,0 +1,12 @@
+{
+  "name": "reportsdash-build",
+  "private": true,
+  "description": "Build AMD modules for local_reportsdash outside a Moodle checkout.",
+  "devDependencies": {
+    "@babel/core": "*",
+    "@babel/preset-env": "*",
+    "@babel/plugin-transform-modules-amd": "*",
+    "terser": "*",
+    "chart.js": "4.6.2"
+  }
+}
