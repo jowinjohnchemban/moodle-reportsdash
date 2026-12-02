@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Create, edit or delete a source: custom SQL, or a Report builder custom report.
+ * Create, edit or delete a source: custom SQL, a Report builder custom report or a pre-built report.
  *
  * @package    local_reportsdash
  * @copyright  2026
@@ -24,6 +24,7 @@
 
 require_once(__DIR__ . '/../../config.php');
 
+use local_reportsdash\form\builtin_source_form;
 use local_reportsdash\form\reportbuilder_source_form;
 use local_reportsdash\form\source_form;
 use local_reportsdash\local\access;
@@ -58,7 +59,9 @@ if ($type === source::TYPE_REPORTBUILDER && !reportbuilder::available()) {
 if ($record) {
     $title = get_string('editsource', 'local_reportsdash');
 } else {
-    $title = get_string($type === source::TYPE_SQL ? 'newsource' : 'newrbsource', 'local_reportsdash');
+    $titles = [source::TYPE_SQL => 'newsource', source::TYPE_REPORTBUILDER => 'newrbsource',
+        source::TYPE_BUILTIN => 'newbuiltinsource'];
+    $title = get_string($titles[$type], 'local_reportsdash');
 }
 $PAGE->set_title($title);
 $PAGE->set_heading(get_string('pluginname', 'local_reportsdash'));
@@ -86,6 +89,8 @@ if ($record && $action === 'delete') {
 
 if ($type === source::TYPE_REPORTBUILDER) {
     $form = new reportbuilder_source_form($url, ['current' => $record ? $record->get_reportid() : 0]);
+} else if ($type === source::TYPE_BUILTIN) {
+    $form = new builtin_source_form($url);
 } else {
     $form = new source_form($url);
 }
@@ -96,6 +101,7 @@ if ($record) {
         'description' => $record->get('description'),
         'sql' => $record->get_sql(),
         'reportid' => $record->get_reportid(),
+        'report' => $record->get_builtin(),
         'shared' => $record->get('shared'),
         'cachettl' => $record->get('cachettl'),
     ]);
@@ -111,6 +117,8 @@ if ($form->is_cancelled()) {
     $record->set('cachettl', (int)$data->cachettl);
     if ($type === source::TYPE_REPORTBUILDER) {
         $record->set_json('config', ['reportid' => (int)$data->reportid]);
+    } else if ($type === source::TYPE_BUILTIN) {
+        $record->set_json('config', ['report' => (string)$data->report]);
     } else {
         $record->set_json('config', ['sql' => (string)$data->sql]);
     }

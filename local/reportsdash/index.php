@@ -50,8 +50,8 @@ $PAGE->set_heading($courseid ? format_string($course->fullname) : get_string('pl
 
 $cancreate = access::can_create_dashboard($context);
 $canmanagesql = !$courseid && access::can_manage_source();
-$canmanagerb = !$courseid && reportbuilder::available()
-    && has_capability('local/reportsdash:managesources', context_system::instance());
+$canmanagesources = !$courseid && has_capability('local/reportsdash:managesources', context_system::instance());
+$canmanagerb = $canmanagesources && reportbuilder::available();
 $viewall = has_capability('local/reportsdash:viewall', context_system::instance());
 
 $dashboards = [];
@@ -60,7 +60,7 @@ foreach (dashboard::get_records(['contextid' => $context->id], 'name') as $dash)
         $dashboards[] = $dash;
     }
 }
-if (!$dashboards && !$cancreate && !$canmanagesql && !$canmanagerb && !$viewall) {
+if (!$dashboards && !$cancreate && !$canmanagesql && !$canmanagesources && !$viewall) {
     require_capability('local/reportsdash:managedashboards', $context);
 }
 
@@ -98,12 +98,16 @@ if ($dashboards) {
     echo $OUTPUT->notification(get_string('nodashboards', 'local_reportsdash'), 'info');
 }
 
-if ($canmanagesql || $canmanagerb || ($viewall && !$courseid)) {
+if ($canmanagesql || $canmanagesources || ($viewall && !$courseid)) {
     echo $OUTPUT->heading(get_string('sources', 'local_reportsdash'), 3, 'mt-4');
     echo html_writer::start_div('d-flex flex-wrap');
     if ($canmanagesql) {
         echo $OUTPUT->single_button(new moodle_url('/local/reportsdash/edit_source.php', ['type' => 'sql']),
             get_string('newsource', 'local_reportsdash'), 'get', ['class' => 'mr-2 me-2']);
+    }
+    if ($canmanagesources) {
+        echo $OUTPUT->single_button(new moodle_url('/local/reportsdash/edit_source.php', ['type' => 'builtin']),
+            get_string('newbuiltinsource', 'local_reportsdash'), 'get', ['class' => 'mr-2 me-2']);
     }
     if ($canmanagerb) {
         echo $OUTPUT->single_button(new moodle_url('/local/reportsdash/edit_source.php', ['type' => 'reportbuilder']),

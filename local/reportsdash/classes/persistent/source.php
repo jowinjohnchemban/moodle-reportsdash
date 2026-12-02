@@ -19,7 +19,8 @@ namespace local_reportsdash\persistent;
 use local_reportsdash\local\sql\validator;
 
 /**
- * A data source ("report"): custom SQL, or a custom report made with Moodle's Report builder.
+ * A data source ("report"): custom SQL, a custom report made with Moodle's Report builder, or a
+ * pre-built report.
  *
  * @package    local_reportsdash
  * @copyright  2026
@@ -37,8 +38,11 @@ class source extends \core\persistent {
     /** Report builder custom report: config {"reportid": int}. */
     const TYPE_REPORTBUILDER = 'reportbuilder';
 
+    /** Pre-built report: config {"report": key}. */
+    const TYPE_BUILTIN = 'builtin';
+
     /** All types. */
-    const TYPES = [self::TYPE_SQL, self::TYPE_REPORTBUILDER];
+    const TYPES = [self::TYPE_SQL, self::TYPE_REPORTBUILDER, self::TYPE_BUILTIN];
 
     /**
      * Properties.
@@ -84,6 +88,13 @@ class source extends \core\persistent {
                 return new \lang_string('reportmissing', 'local_reportsdash');
             }
         }
+        if ($this->raw_get('type') === self::TYPE_BUILTIN) {
+            $config = json_decode((string)$value, true) ?: [];
+            $key = isset($config['report']) ? (string)$config['report'] : '';
+            if (!\local_reportsdash\local\builtin\registry::get($key)) {
+                return new \lang_string('builtinmissing', 'local_reportsdash', $key);
+            }
+        }
         return true;
     }
 
@@ -105,5 +116,15 @@ class source extends \core\persistent {
     public function get_reportid(): int {
         $config = $this->get_json('config');
         return (int)($config['reportid'] ?? 0);
+    }
+
+    /**
+     * Report key of a pre-built report source.
+     *
+     * @return string
+     */
+    public function get_builtin(): string {
+        $config = $this->get_json('config');
+        return (string)($config['report'] ?? '');
     }
 }

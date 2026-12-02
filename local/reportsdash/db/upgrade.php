@@ -51,5 +51,11 @@ function xmldb_local_reportsdash_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026120202, 'local', 'reportsdash');
     }
 
+    if ($oldversion < 2026120203) {
+        // Shared sources for the pre-built reports.
+        \local_reportsdash\local\builtin\registry::install_sources();
+        upgrade_plugin_savepoint(true, 2026120203, 'local', 'reportsdash');
+    }
+
     return true;
 }

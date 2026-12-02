@@ -40,12 +40,40 @@ class sql extends base {
      * @return array [string $sql, array $params]
      */
     public function prepare(array $vars, array $filters): array {
-        $sql = validator::strip_trailing_semicolon($this->record->get_sql());
+        $sql = $this->sql_text($vars);
+        $this->check_sql($sql);
+        return (new placeholders($vars, $filters))->apply($sql);
+    }
+
+    /**
+     * Query text with placeholders.
+     *
+     * @param array|null $vars Context values; null for the text used to list filters and variables.
+     * @return string
+     */
+    protected function sql_text(?array $vars = null): string {
+        return validator::strip_trailing_semicolon($this->record->get_sql());
+    }
+
+    /**
+     * Refuse unsafe SQL written by a user.
+     *
+     * @param string $sql
+     */
+    protected function check_sql(string $sql): void {
         $errors = validator::validate($sql);
         if ($errors) {
             throw new \moodle_exception($errors[0]['key'], 'local_reportsdash', '', $errors[0]['a']);
         }
-        return (new placeholders($vars, $filters))->apply($sql);
+    }
+
+    /**
+     * Known column types (name => dataset::TYPE_*); other columns are inferred.
+     *
+     * @return array
+     */
+    protected function column_types(): array {
+        return [];
     }
 
     /**
@@ -90,13 +118,34 @@ class sql extends base {
                     $truncated = true;
                     break;
                 }
-                $rows[] = (array)$row;
+                $rows[] = $this->cast_row((array)$row);
             }
             $rs->close();
         } catch (\dml_exception $e) {
             throw new \moodle_exception('queryfailed', 'local_reportsdash', '', null, $e->getMessage() . ' ' . $e->debuginfo);
         }
-        return dataset::from_rows($rows, $truncated);
+        $types = $this->column_types();
+        return dataset::from_rows($rows, $truncated, $rows ? array_intersect_key($types, $rows[0]) : $types);
+    }
+
+    /**
+     * Turn the database's strings into numbers for columns of known numeric type.
+     *
+     * @param array $row
+     * @return array
+     */
+    protected function cast_row(array $row): array {
+        foreach ($this->column_types() as $name => $type) {
+            if (!isset($row[$name]) || !is_numeric($row[$name])) {
+                continue;
+            }
+            if ($type === dataset::TYPE_INT || $type === dataset::TYPE_TIMESTAMP) {
+                $row[$name] = (int)round((float)$row[$name]);
+            } else if ($type === dataset::TYPE_FLOAT) {
+                $row[$name] = (float)$row[$name];
+            }
+        }
+        return $row;
     }
 
     /**
@@ -105,7 +154,7 @@ class sql extends base {
      * @return string[]
      */
     public function get_used_filters(): array {
-        return placeholders::used_filters($this->record->get_sql());
+        return placeholders::used_filters($this->sql_text());
     }
 
     /**
@@ -115,6 +164,6 @@ class sql extends base {
      * @return bool
      */
     public function uses_variable(string $var): bool {
-        return placeholders::uses($this->record->get_sql(), $var);
+        return placeholders::uses($this->sql_text(), $var);
     }
 }
