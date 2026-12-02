@@ -16,6 +16,7 @@
 
 namespace local_reportsdash\task;
 
+use local_reportsdash\local\builtin\registry;
 use local_reportsdash\local\stats;
 
 /**
@@ -46,6 +47,9 @@ class build_stats extends \core\task\scheduled_task {
         if (!stats::available()) {
             mtrace('The standard log is not installed; nothing to summarise.');
             return;
+        }
+        if ($made = registry::install_sources()) {
+            mtrace("Made {$made} pre-built report source(s).");
         }
         $days = stats::build(0, self::MAX_DAYS, new \text_progress_trace());
         mtrace("Summarised {$days} day(s).");

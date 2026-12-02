@@ -108,19 +108,29 @@ class registry {
 
     /**
      * Make a shared source for every available report that has none, so pre-built reports are
-     * ready to use after install. Runs on install and upgrade.
+     * ready to use after install. Runs on install, upgrade and with the build_stats task: on a new
+     * site this plugin installs before the standard log, so the activity reports become available
+     * only later. A report is remembered once it has a source, so one an admin deletes stays deleted.
      *
      * @return int Sources made.
      */
     public static function install_sources(): int {
+        $done = array_filter(explode(',', (string)get_config('local_reportsdash', 'builtinmade')));
         $made = 0;
         foreach (self::all() as $key => $report) {
-            if (!$report->is_available() || self::sources_for($key)) {
+            if (in_array($key, $done, true)) {
                 continue;
             }
-            self::make_source($key);
-            $made++;
+            if (!self::sources_for($key)) {
+                if (!$report->is_available()) {
+                    continue;
+                }
+                self::make_source($key);
+                $made++;
+            }
+            $done[] = $key;
         }
+        set_config('builtinmade', implode(',', $done), 'local_reportsdash');
         return $made;
     }
 

@@ -104,12 +104,19 @@ final class builtin_test extends \advanced_testcase {
      */
     public function test_install_sources(): void {
         $this->resetAfterTest();
-        // The plugin's install already made them.
+        // On a new site this plugin installs before the standard log, so the activity reports may
+        // be made only now (the build_stats task does this); after that there is nothing left to make.
+        registry::install_sources();
         $this->assertSame(0, registry::install_sources());
         $this->assertSame(count(registry::REPORTS), source::count_records(['type' => source::TYPE_BUILTIN]));
         $src = $this->source('courses_overview');
         $this->assertTrue((bool)$src->get('shared'));
         $this->assertSame('courses_overview', $src->get_builtin());
+
+        // A source an admin deletes is not made again.
+        $src->delete();
+        $this->assertSame(0, registry::install_sources());
+        $this->assertSame([], registry::sources_for('courses_overview'));
 
         $bad = new source(0, (object)['name' => 'Bad', 'type' => source::TYPE_BUILTIN]);
         $bad->set_json('config', ['report' => 'nope']);
