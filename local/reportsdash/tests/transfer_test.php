@@ -172,6 +172,8 @@ final class transfer_test extends \advanced_testcase {
         $this->assertArrayHasKey('learner_dashboard', $incourse);
         $this->assertArrayHasKey('learner_dashboard', $site);
 
+        // As the build_stats task does on a new site, where the activity reports come after install.
+        \local_reportsdash\local\builtin\registry::install_sources();
         $sources = source::count_records();
         foreach ([[$site, \context_system::instance(), SITEID], [$incourse, \context_course::instance($course->id),
                 (int)$course->id]] as [$templates, $context, $courseid]) {
