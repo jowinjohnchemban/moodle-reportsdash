@@ -86,6 +86,8 @@ if ($dashboards) {
         if (access::can_edit_dashboard($dash)) {
             $actions[] = $OUTPUT->action_icon(new moodle_url('/local/reportsdash/edit_dashboard.php',
                 ['id' => $dash->get('id')]), new pix_icon('t/edit', get_string('edit')));
+            $actions[] = $OUTPUT->action_icon(new moodle_url('/local/reportsdash/schedules.php',
+                ['dashid' => $dash->get('id')]), new pix_icon('i/scheduled', get_string('schedules', 'local_reportsdash')));
             $actions[] = $OUTPUT->action_icon(new moodle_url('/local/reportsdash/export_dashboard.php',
                 ['id' => $dash->get('id'), 'sesskey' => sesskey()]),
                 new pix_icon('t/download', get_string('exportjson', 'local_reportsdash')));

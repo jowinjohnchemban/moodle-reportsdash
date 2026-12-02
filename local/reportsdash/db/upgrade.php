@@ -57,5 +57,33 @@ function xmldb_local_reportsdash_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026120203, 'local', 'reportsdash');
     }
 
+    if ($oldversion < 2026120204) {
+        // Scheduled emails.
+        $table = new xmldb_table('local_reportsdash_schedule');
+        $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
+        $table->add_field('dashid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+        $table->add_field('userid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('recipients', XMLDB_TYPE_TEXT, null, null, null, null, null);
+        $table->add_field('frequency', XMLDB_TYPE_CHAR, '20', null, XMLDB_NOTNULL, null, 'weekly');
+        $table->add_field('hour', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '7');
+        $table->add_field('weekday', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '1');
+        $table->add_field('monthday', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '1');
+        $table->add_field('daterange', XMLDB_TYPE_CHAR, '20', null, XMLDB_NOTNULL, null, 'period');
+        $table->add_field('enabled', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '1');
+        $table->add_field('nextrun', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('lastrun', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('timecreated', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('timemodified', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('usermodified', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+        $table->add_key('dashid', XMLDB_KEY_FOREIGN, ['dashid'], 'local_reportsdash_dash', ['id']);
+        $table->add_key('usermodified', XMLDB_KEY_FOREIGN, ['usermodified'], 'user', ['id']);
+        $table->add_index('enabled-nextrun', XMLDB_INDEX_NOTUNIQUE, ['enabled', 'nextrun']);
+        if (!$dbman->table_exists($table)) {
+            $dbman->create_table($table);
+        }
+        upgrade_plugin_savepoint(true, 2026120204, 'local', 'reportsdash');
+    }
+
     return true;
 }

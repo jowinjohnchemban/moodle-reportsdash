@@ -193,11 +193,12 @@ class dashboard extends \core\persistent {
     }
 
     /**
-     * Delete widgets and audiences along with the dashboard.
+     * Delete widgets, audiences and schedules along with the dashboard.
      */
     protected function before_delete() {
         global $DB;
         $DB->delete_records(widget::TABLE, ['dashid' => $this->get('id')]);
         $DB->delete_records(audience::TABLE, ['dashid' => $this->get('id')]);
+        $DB->delete_records(schedule::TABLE, ['dashid' => $this->get('id')]);
     }
 }
