@@ -33,6 +33,12 @@ class runner {
     /** Rows sent to a table widget. */
     const TABLE_MAX_ROWS = 500;
 
+    /** Cross-filter parameters: the column, the value picked, and the widget it was picked in. */
+    const DRILL_FIELDS = ['drillcol', 'drillval', 'drillfrom'];
+
+    /** Column types a value can be picked from for cross-filtering. */
+    const DRILL_TYPES = [dataset::TYPE_TEXT, dataset::TYPE_INT];
+
     /**
      * Course the dashboard runs in: the dashboard's own course, else the page's course, else the site.
      *
@@ -131,6 +137,45 @@ class runner {
     }
 
     /**
+     * The cross-filter in a request, if any.
+     *
+     * @param array $raw
+     * @return array|null ['column' => string, 'value' => string, 'from' => int]
+     */
+    public static function drill_of(array $raw): ?array {
+        $column = isset($raw['drillcol']) && is_scalar($raw['drillcol']) ? trim(clean_param($raw['drillcol'], PARAM_TEXT)) : '';
+        if ($column === '' || !isset($raw['drillval']) || !is_scalar($raw['drillval'])) {
+            return null;
+        }
+        return [
+            'column' => $column,
+            'value' => clean_param((string)$raw['drillval'], PARAM_TEXT),
+            'from' => (int)($raw['drillfrom'] ?? 0),
+        ];
+    }
+
+    /**
+     * Keep the rows whose column has the picked value. Widgets whose source has no such column, and
+     * the widget the value was picked in, are left as they are.
+     *
+     * @param dataset $ds
+     * @param array|null $drill From drill_of().
+     * @param int $widgetid
+     * @return dataset
+     */
+    public static function apply_drill(dataset $ds, ?array $drill, int $widgetid): dataset {
+        if (!$drill || $drill['from'] === $widgetid || $ds->type_of($drill['column']) === null) {
+            return $ds;
+        }
+        $column = $drill['column'];
+        $copy = clone $ds;
+        $copy->rows = array_values(array_filter($ds->rows, function($row) use ($column, $drill) {
+            return isset($row[$column]) && (string)$row[$column] === $drill['value'];
+        }));
+        return $copy;
+    }
+
+    /**
      * Keep only filters the source uses, with clean values. A chosen course must be one the user can see.
      *
      * @param array $raw Name => value from the request (names case-insensitive).
@@ -224,7 +269,8 @@ class runner {
         $impl = source_impl::create($record);
         $filters = self::clean_filters(self::normalise_filters($rawfilters), $impl);
         $vars = self::context_vars($courseid, $filters);
-        $ds = self::get_dataset($record, $vars, $filters);
+        $drill = self::drill_of($rawfilters);
+        $ds = self::apply_drill(self::get_dataset($record, $vars, $filters), $drill, (int)$widget->get('id'));
         $columns = $ds->columns;
         $tz = \core_date::get_user_timezone_object();
         $other = get_string('other', 'local_reportsdash');
@@ -232,6 +278,7 @@ class runner {
         if ($type === 'table') {
             return [
                 'type' => 'table',
+                'drill' => true,
                 'columns' => $ds->columns,
                 'rows' => array_map('array_values', array_slice($ds->rows, 0, self::TABLE_MAX_ROWS)),
                 'total' => count($ds->rows),
@@ -258,7 +305,8 @@ class runner {
                     && $filters['ENDTIME'] > $filters['STARTTIME']) {
                 $span = $filters['ENDTIME'] - $filters['STARTTIME'];
                 $prevfilters = ['STARTTIME' => $filters['STARTTIME'] - $span, 'ENDTIME' => $filters['STARTTIME'] - 1] + $filters;
-                $prev = self::get_dataset($record, self::context_vars($courseid, $prevfilters), $prevfilters);
+                $prev = self::apply_drill(self::get_dataset($record, self::context_vars($courseid, $prevfilters), $prevfilters),
+                    $drill, (int)$widget->get('id'));
                 $out['previous'] = transform::aggregate_all($prev, $column, $agg);
             }
             if (!empty($tconfig['dimension']) && $ds->rows) {
@@ -269,10 +317,16 @@ class runner {
 
         $result = $ds->rows ? (new transform($tconfig, $tz, $other))->apply($ds)
             : ['labels' => [], 'series' => [], 'dimensiontype' => 'index'];
+        $charttype = isset($config['charttype']) && in_array($config['charttype'], widget::CHART_TYPES, true)
+            ? $config['charttype'] : 'bar';
+        // A bar or slice can be picked to filter the other widgets when it stands for one value of a column.
+        $dimension = trim((string)($tconfig['dimension'] ?? '')) ?: ($ds->columns[0]['name'] ?? '');
+        $drillable = $dimension !== '' && in_array($ds->type_of($dimension), self::DRILL_TYPES, true)
+            && !in_array($charttype, ['scatter', 'bubble'], true);
         return [
             'type' => 'chart',
-            'charttype' => isset($config['charttype']) && in_array($config['charttype'], widget::CHART_TYPES, true)
-                ? $config['charttype'] : 'bar',
+            'drill' => $drillable ? $dimension : '',
+            'charttype' => $charttype,
             'showlegend' => !isset($config['showlegend']) || !empty($config['showlegend']),
             'labels' => $result['labels'],
             'series' => $result['series'],

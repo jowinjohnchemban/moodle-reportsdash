@@ -1,3 +1,34 @@
+/* Cross-filter: the chip above the grid, the widget the value was picked in, pickable table cells. */
+.local-reportsdash .rd-drill {
+    font-size: .85rem;
+    font-weight: normal;
+    padding: .3em .6em;
+}
+
+.local-reportsdash .rd-drill-clear {
+    line-height: 1;
+    font-size: 1rem;
+    color: inherit;
+}
+
+.local-reportsdash .rd-drill-source {
+    box-shadow: 0 0 0 2px var(--rd-drill, #257de0);
+}
+
+.local-reportsdash .rd-pick {
+    font-size: inherit;
+    text-align: inherit;
+    vertical-align: baseline;
+    color: inherit;
+    text-decoration: underline dotted;
+    text-underline-offset: .2em;
+}
+
+.local-reportsdash .rd-pick:hover,
+.local-reportsdash .rd-pick:focus {
+    color: var(--primary, #0f6cbf);
+}
+
 /* Dashboard canvas: a 12-column grid. Rows are 60px; widgets span w columns and h rows. */
 .local-reportsdash .rd-grid {
     display: grid;

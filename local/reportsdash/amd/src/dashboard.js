@@ -29,6 +29,9 @@ import {strings, renderPayload, renderError, el} from 'local_reportsdash/render'
 /** Filter bar fields, as in the page URL and in export links. */
 const FILTER_FIELDS = ['startdate', 'enddate', 'filtercourse'];
 
+/** Cross-filter fields: the column, the value picked and the widget it was picked in. */
+const DRILL_FIELDS = ['drillcol', 'drillval', 'drillfrom'];
+
 /** Session key that re-opens edit mode after a reload. */
 export const resumeKey = (dashid) => `local_reportsdash_edit_${dashid}`;
 
@@ -105,7 +108,8 @@ export class Dashboard {
         entry.promise = Promise.all([Promise.resolve(Ajax.call([request])[0]), strings()])
             .then(([response, str]) => {
                 entry.payload = JSON.parse(response.data);
-                entry.charts = renderPayload(body, entry.payload, str, title.trim());
+                entry.charts = renderPayload(body, entry.payload, str, title.trim(),
+                    (column, value) => this.pick(parseInt(id, 10), column, value));
                 this.bindPng(widget, entry);
                 return entry;
             })
@@ -223,7 +227,33 @@ export class Dashboard {
     }
 
     /**
-     * Apply the filter bar without reloading the page; keep the values in the URL and export links.
+     * Use the current filters: put them in the URL and the download links, show the cross-filter, redraw.
+     */
+    applyFilters() {
+        const filters = this.config.filters;
+        const setParams = (target) => FILTER_FIELDS.concat(DRILL_FIELDS).forEach((name) => {
+            if (filters[name] !== undefined && filters[name] !== '') {
+                target.searchParams.set(name, filters[name]);
+            } else {
+                target.searchParams.delete(name);
+            }
+        });
+        if (window.history && window.URL) {
+            const url = new URL(window.location.href);
+            setParams(url);
+            window.history.replaceState(null, '', url.toString());
+            this.root.querySelectorAll('a[data-action="csv"]').forEach((a) => {
+                const link = new URL(a.href, window.location.href);
+                setParams(link);
+                a.href = link.toString();
+            });
+        }
+        this.showDrill();
+        this.reload();
+    }
+
+    /**
+     * Apply the filter bar without reloading the page. The cross-filter stays.
      */
     bindFilters() {
         const form = this.root.querySelector('.rd-filters');
@@ -239,24 +269,70 @@ export class Dashboard {
                     filters[name] = field.value;
                 }
             });
-            this.config.filters = filters;
-            const url = new URL(window.location.href);
-            const setParams = (target) => FILTER_FIELDS.forEach((name) => {
-                if (filters[name]) {
-                    target.searchParams.set(name, filters[name]);
-                } else {
-                    target.searchParams.delete(name);
+            DRILL_FIELDS.forEach((name) => {
+                if (this.config.filters[name] !== undefined) {
+                    filters[name] = this.config.filters[name];
                 }
             });
-            setParams(url);
-            window.history.replaceState(null, '', url.toString());
-            this.root.querySelectorAll('a[data-action="csv"]').forEach((a) => {
-                const link = new URL(a.href, window.location.href);
-                setParams(link);
-                a.href = link.toString();
-            });
-            this.reload();
+            this.config.filters = filters;
+            this.applyFilters();
         });
+    }
+
+    /**
+     * A value was picked in a widget: show only rows with that value in the other widgets.
+     * Picking the same value again removes the filter.
+     *
+     * @param {number} widgetid
+     * @param {string} column
+     * @param {string} value
+     */
+    pick(widgetid, column, value) {
+        const f = this.config.filters;
+        const same = f.drillcol === column && f.drillval === value && parseInt(f.drillfrom, 10) === widgetid;
+        DRILL_FIELDS.forEach((name) => delete f[name]);
+        if (!same) {
+            f.drillcol = column;
+            f.drillval = value;
+            f.drillfrom = widgetid;
+        }
+        this.applyFilters();
+    }
+
+    /**
+     * Show the cross-filter as a chip with a button to remove it, and mark the widget it came from.
+     */
+    showDrill() {
+        const bar = this.root.querySelector('[data-region="drill"]');
+        const f = this.config.filters;
+        const active = f.drillcol !== undefined && f.drillval !== undefined;
+        this.widgets().forEach((w) => w.classList.toggle('rd-drill-source',
+            active && parseInt(w.dataset.widgetid, 10) === parseInt(f.drillfrom, 10)));
+        if (!bar) {
+            return;
+        }
+        bar.textContent = '';
+        bar.hidden = !active;
+        if (!active) {
+            return;
+        }
+        strings().then((str) => {
+            bar.textContent = '';
+            bar.appendChild(el('span', 'small text-muted mr-2 me-2', str.drilllabel));
+            const chip = el('span', 'badge badge-info bg-info text-dark rd-drill d-inline-flex align-items-center');
+            chip.appendChild(el('span', '', `${f.drillcol}: ${f.drillval}`));
+            const clear = el('button', 'btn btn-link btn-sm p-0 ml-2 ms-2 rd-drill-clear', '×');
+            clear.type = 'button';
+            clear.setAttribute('aria-label', str.drillclear);
+            clear.title = str.drillclear;
+            clear.addEventListener('click', () => {
+                DRILL_FIELDS.forEach((name) => delete this.config.filters[name]);
+                this.applyFilters();
+            });
+            chip.appendChild(clear);
+            bar.appendChild(chip);
+            return bar;
+        }).catch(Notification.exception);
     }
 
     /**
@@ -291,6 +367,7 @@ export class Dashboard {
      * Start.
      */
     start() {
+        this.showDrill();
         this.observe();
         this.bindFilters();
         this.bindActions();

@@ -86,6 +86,14 @@ class dashboard implements \renderable, \templatable {
         if ($course && access::can_use_course($course)) {
             $filters['courses'] = $course;
         }
+        $drill = runner::drill_of([
+            'drillcol' => optional_param('drillcol', '', PARAM_TEXT),
+            'drillval' => optional_param('drillval', null, PARAM_TEXT),
+            'drillfrom' => optional_param('drillfrom', 0, PARAM_INT),
+        ]);
+        if ($drill) {
+            $filters += ['drillcol' => $drill['column'], 'drillval' => $drill['value'], 'drillfrom' => $drill['from']];
+        }
         return $filters;
     }
 
@@ -151,7 +159,7 @@ class dashboard implements \renderable, \templatable {
         $hidden = [];
         $canexportdash = $canexport && $this->showheader && !$this->onlywidget && !empty($widgets);
         foreach ($this->pageurl->params() as $name => $value) {
-            if (!in_array($name, ['startdate', 'enddate', 'filtercourse'], true)) {
+            if (!in_array($name, array_merge(['startdate', 'enddate', 'filtercourse'], runner::DRILL_FIELDS), true)) {
                 $hidden[] = ['name' => $name, 'value' => $value];
             }
         }
@@ -203,6 +211,11 @@ class dashboard implements \renderable, \templatable {
         }
         if (!empty($this->filters['courses'])) {
             $params['filtercourse'] = (int)$this->filters['courses'];
+        }
+        if (isset($this->filters['drillcol'], $this->filters['drillval'])) {
+            $params['drillcol'] = $this->filters['drillcol'];
+            $params['drillval'] = $this->filters['drillval'];
+            $params['drillfrom'] = (int)($this->filters['drillfrom'] ?? 0);
         }
         return $params;
     }

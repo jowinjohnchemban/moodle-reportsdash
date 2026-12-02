@@ -18,7 +18,8 @@
  * Download the rows behind a source or a widget, through Moodle's dataformat plugins.
  *
  * Filters are passed as f_<name> (f_starttime, f_endtime, f_courses, f_<custom>), or with the dashboard's
- * filter bar names (startdate, enddate as Y-m-d, filtercourse).
+ * filter bar names (startdate, enddate as Y-m-d, filtercourse). A widget's download also follows the
+ * dashboard's cross-filter (drillcol, drillval, drillfrom).
  *
  * @package    local_reportsdash
  * @copyright  2026
@@ -71,7 +72,7 @@ foreach ($_GET as $name => $value) {
     }
 }
 // The dashboard's filter bar names, as on view.php.
-foreach (['startdate', 'enddate', 'filtercourse'] as $name) {
+foreach (array_merge(['startdate', 'enddate', 'filtercourse'], runner::DRILL_FIELDS) as $name) {
     $value = optional_param($name, '', PARAM_RAW_TRIMMED);
     if ($value !== '' && $value !== '0') {
         $raw[$name] = $value;
@@ -82,6 +83,9 @@ $raw = runner::normalise_filters($raw);
 $impl = source_impl::create($record);
 $filters = runner::clean_filters($raw, $impl);
 $ds = runner::get_dataset($record, runner::context_vars($courseid, $filters), $filters);
+if ($widgetid) {
+    $ds = runner::apply_drill($ds, runner::drill_of($raw), $widgetid);
+}
 
 $columns = $ds->column_names();
 $timestamps = [];

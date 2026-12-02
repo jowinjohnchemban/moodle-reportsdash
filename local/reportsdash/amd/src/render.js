@@ -29,7 +29,8 @@ import {renderChart, renderSparkline, numberFormatter} from 'local_reportsdash/c
 
 const KEYS = ['nodata', 'other', 'truncatedshort', 'datatable', 'loadfailed', 'chartsummary', 'previousperiod',
     'editlayout', 'donelayout', 'layoutsaved', 'layoutsavefailed', 'exporting', 'exportfailed', 'exportedon',
-    'preview', 'previewtext', 'previewchoose', 'availablecolumns', 'addwidget', 'editwidget'];
+    'preview', 'previewtext', 'previewchoose', 'availablecolumns', 'addwidget', 'editwidget', 'drillhint', 'drillclear',
+    'drilllabel'];
 
 let stringsPromise = null;
 
@@ -183,7 +184,7 @@ export const isEmpty = (payload) => (payload.type === 'chart' && !(payload.label
  * @param {string} title Widget title, for the chart's accessible name.
  * @returns {object[]} Chart.js instances created (to destroy before re-rendering).
  */
-export const renderPayload = (body, payload, str, title = '') => {
+export const renderPayload = (body, payload, str, title = '', onPick = null) => {
     body.textContent = '';
     const charts = [];
     if (isEmpty(payload)) {
@@ -200,7 +201,7 @@ export const renderPayload = (body, payload, str, title = '') => {
         const hidden = el('div', 'sr-only visually-hidden');
         hidden.appendChild(dataTable(payload, str.datatable));
         body.appendChild(hidden);
-        charts.push(renderChart(canvas, payload, {other: str.other}));
+        charts.push(renderChart(canvas, payload, {other: str.other}, onPick));
     } else if (payload.type === 'kpi') {
         const tile = el('div', 'rd-kpi');
         tile.appendChild(el('div', 'rd-kpi-value', formatKpi(payload.value, payload)));
@@ -227,8 +228,21 @@ export const renderPayload = (body, payload, str, title = '') => {
         payload.rows.forEach((row) => {
             const tr = tbody.insertRow();
             row.forEach((v, i) => {
-                const type = payload.columns[i].type;
-                tr.appendChild(el('td', type === 'int' || type === 'float' ? 'text-right text-end' : '', formatCell(v, type)));
+                const col = payload.columns[i];
+                const type = col.type;
+                const td = el('td', type === 'int' || type === 'float' ? 'text-right text-end' : '');
+                const text = formatCell(v, type);
+                // Text cells can be picked to filter the other widgets.
+                if (onPick && payload.drill && type === 'text' && v !== null && v !== '') {
+                    const pick = el('button', 'btn btn-link p-0 rd-pick', text);
+                    pick.type = 'button';
+                    pick.title = str.drillhint.replace('{$a}', text);
+                    pick.addEventListener('click', () => onPick(col.name, String(v)));
+                    td.appendChild(pick);
+                } else {
+                    td.textContent = text;
+                }
+                tr.appendChild(td);
             });
         });
         body.appendChild(table);

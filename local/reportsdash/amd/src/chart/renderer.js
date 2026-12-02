@@ -203,11 +203,34 @@ export const buildConfig = (payload, theme, strings) => {
  * @param {HTMLCanvasElement} canvas
  * @param {object} payload
  * @param {object} strings {other}
+ * @param {function(string, string)|null} onPick Called with (column, value) when a bar or slice is clicked,
+ *     for charts whose payload names a drill column.
  * @returns {Chart}
  */
-export const renderChart = (canvas, payload, strings) => {
+export const renderChart = (canvas, payload, strings, onPick = null) => {
     const theme = themeFor(canvas.parentElement);
-    return new Chart(canvas, buildConfig(payload, theme, strings));
+    const config = buildConfig(payload, theme, strings);
+    if (onPick && payload.drill) {
+        config.options.onClick = (event, elements, chart) => {
+            if (!elements.length) {
+                return;
+            }
+            const index = elements[0].index;
+            const label = chart.data.labels[index];
+            // A folded "Other" slice stands for several values.
+            if (label === strings.other || payload.labels[index] === undefined) {
+                return;
+            }
+            onPick(payload.drill, String(payload.labels[index]));
+        };
+        config.options.onHover = (event, elements) => {
+            const target = event.native && event.native.target;
+            if (target) {
+                target.style.cursor = elements.length ? 'pointer' : '';
+            }
+        };
+    }
+    return new Chart(canvas, config);
 };
 
 /**
