@@ -9,6 +9,8 @@ It brings together what people use from **Configurable Reports** (custom SQL wit
 | `local_reportsdash` | `local/reportsdash` | Engine: sources, dashboards, widgets, permissions, caching, export, pages |
 | `block_reportsdash` | `blocks/reportsdash` | Embeds a dashboard, or one widget, on a course page or My Dashboard |
 
+The block is optional: dashboards open on their own pages without it. The split follows Moodle's usual pattern for a tool that also shows on pages, as in the full Course completion report (`report_completion`) and the Course completion status block (`block_completionstatus`). The engine, its permissions, settings and data belong to one plugin; the block only displays them. Turning the block off in *Manage blocks* hides embedded dashboards but leaves the reporting tool working.
+
 ## Install
 
 Copy `local/reportsdash` to `<moodle>/local/reportsdash` and `blocks/reportsdash` to `<moodle>/blocks/reportsdash`, then visit *Site administration > Notifications*. The compiled JavaScript (`amd/build`) is included.
