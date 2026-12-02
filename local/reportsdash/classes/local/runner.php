@@ -1,0 +1,240 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+namespace local_reportsdash\local;
+
+use local_reportsdash\local\source\base as source_impl;
+use local_reportsdash\persistent\dashboard;
+use local_reportsdash\persistent\source;
+use local_reportsdash\persistent\widget;
+
+/**
+ * Runs sources and widgets: context variables, filter checks, caching, transforms.
+ *
+ * @package    local_reportsdash
+ * @copyright  2026
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+class runner {
+
+    /** Rows sent to a table widget. */
+    const TABLE_MAX_ROWS = 500;
+
+    /**
+     * Course the dashboard runs in: the dashboard's own course, else the page's course, else the site.
+     *
+     * @param dashboard|null $dash
+     * @param int $courseid Course of the page, 0 for none.
+     * @return int
+     */
+    public static function resolve_courseid(?dashboard $dash, int $courseid): int {
+        if ($dash && $dash->get_courseid()) {
+            return $dash->get_courseid();
+        }
+        if ($courseid && $courseid != SITEID) {
+            if (!access::can_use_course($courseid)) {
+                throw new \required_capability_exception(\context_course::instance($courseid),
+                    'moodle/course:view', 'nopermissions', '');
+            }
+            return $courseid;
+        }
+        return SITEID;
+    }
+
+    /**
+     * Context in which a dashboard is being viewed.
+     *
+     * @param dashboard $dash
+     * @param int $courseid Resolved course id.
+     * @return \context
+     */
+    public static function view_context(dashboard $dash, int $courseid): \context {
+        if ($courseid && $courseid != SITEID) {
+            return \context_course::instance($courseid);
+        }
+        return $dash->get_context();
+    }
+
+    /**
+     * Values for %%COURSEID%%, %%USERID%% and the others.
+     *
+     * @param int $courseid Resolved course id.
+     * @param array $filters Clean filters (STARTTIME/ENDTIME override the defaults).
+     * @return array
+     */
+    public static function context_vars(int $courseid, array $filters = []): array {
+        global $USER, $CFG, $DB;
+        $now = time();
+        return [
+            'courseid' => $courseid,
+            'userid' => (int)$USER->id,
+            'categoryid' => $courseid && $courseid != SITEID ? (int)$DB->get_field('course', 'category', ['id' => $courseid]) : 0,
+            'siteid' => SITEID,
+            'starttime' => isset($filters['STARTTIME']) ? (int)$filters['STARTTIME'] : 0,
+            'endtime' => isset($filters['ENDTIME']) ? (int)$filters['ENDTIME'] : $now,
+            'now' => $now,
+            'wwwroot' => $CFG->wwwroot,
+        ];
+    }
+
+    /**
+     * Keep only filters the source uses, with clean values. A chosen course must be one the user can see.
+     *
+     * @param array $raw Name => value from the request (names case-insensitive).
+     * @param source_impl $impl
+     * @return array Upper-case name => clean value.
+     */
+    public static function clean_filters(array $raw, source_impl $impl): array {
+        $used = $impl->get_used_filters();
+        $clean = [];
+        foreach ($raw as $name => $value) {
+            $name = strtoupper((string)$name);
+            if ($value === null || $value === '' || $value === 0 || $value === '0') {
+                continue;
+            }
+            if ($name === 'STARTTIME' || $name === 'ENDTIME') {
+                if (in_array('DATERANGE', $used, true) || in_array($name, $used, true)) {
+                    $clean[$name] = clean_param($value, PARAM_INT);
+                }
+                continue;
+            }
+            if (!in_array($name, $used, true)) {
+                continue;
+            }
+            if (in_array($name, ['COURSES', 'CATEGORIES', 'USERS', 'COHORTS'], true)) {
+                $value = clean_param($value, PARAM_INT);
+                if ($name === 'COURSES' && !access::can_use_course($value)) {
+                    throw new \moodle_exception('invalidcoursefilter', 'local_reportsdash');
+                }
+                $clean[$name] = $value;
+            } else {
+                $clean[$name] = clean_param(is_array($value) ? reset($value) : $value, PARAM_TEXT);
+            }
+        }
+        return $clean;
+    }
+
+    /**
+     * Run a source, using the cache when the source allows it.
+     *
+     * @param source $record
+     * @param array $vars
+     * @param array $filters Clean filters.
+     * @param int|null $limit Row cap; null for the site setting.
+     * @return dataset
+     */
+    public static function get_dataset(source $record, array $vars, array $filters, ?int $limit = null): dataset {
+        $impl = source_impl::create($record);
+        $limit = $limit ?? self::max_rows();
+        $ttl = (int)$record->get('cachettl');
+        if ($ttl <= 0) {
+            return $impl->get_dataset($vars, $filters, $limit);
+        }
+        $cache = \cache::make('local_reportsdash', 'results');
+        $key = $impl->cache_key($vars, $filters, $limit);
+        $hit = $cache->get($key);
+        if ($hit && isset($hit['time']) && $hit['time'] >= time() - $ttl) {
+            return $hit['ds'];
+        }
+        $ds = $impl->get_dataset($vars, $filters, $limit);
+        $cache->set($key, ['time' => time(), 'ds' => $ds]);
+        return $ds;
+    }
+
+    /**
+     * Site row cap.
+     *
+     * @return int
+     */
+    public static function max_rows(): int {
+        $max = (int)get_config('local_reportsdash', 'maxrows');
+        return $max > 0 ? $max : 5000;
+    }
+
+    /**
+     * Data for a widget, ready for the JS renderer. The caller must have checked access to the dashboard.
+     *
+     * @param widget $widget
+     * @param int $courseid Resolved course id.
+     * @param array $rawfilters
+     * @return array
+     */
+    public static function widget_data(widget $widget, int $courseid, array $rawfilters): array {
+        $config = $widget->get_json('config');
+        $type = $widget->get('type');
+        if ($type === 'text') {
+            return ['type' => 'text'];
+        }
+        $record = new source($widget->get('sourceid'));
+        $impl = source_impl::create($record);
+        $filters = self::clean_filters($rawfilters, $impl);
+        $vars = self::context_vars($courseid, $filters);
+        $ds = self::get_dataset($record, $vars, $filters);
+        $tz = \core_date::get_user_timezone_object();
+        $other = get_string('other', 'local_reportsdash');
+
+        if ($type === 'table') {
+            return [
+                'type' => 'table',
+                'columns' => $ds->columns,
+                'rows' => array_map('array_values', array_slice($ds->rows, 0, self::TABLE_MAX_ROWS)),
+                'total' => count($ds->rows),
+                'truncated' => $ds->truncated || count($ds->rows) > self::TABLE_MAX_ROWS,
+            ];
+        }
+
+        $tconfig = isset($config['transform']) && is_array($config['transform']) ? $config['transform'] : [];
+        if ($type === 'kpi') {
+            $kpi = isset($config['kpi']) && is_array($config['kpi']) ? $config['kpi'] : [];
+            $column = isset($kpi['column']) ? (string)$kpi['column'] : ($ds->columns ? $ds->columns[0]['name'] : '');
+            $agg = isset($kpi['agg']) && in_array($kpi['agg'], transform::AGGS, true) ? $kpi['agg'] : 'none';
+            $out = [
+                'type' => 'kpi',
+                'value' => transform::aggregate_all($ds, $column, $agg),
+                'previous' => null,
+                'format' => isset($kpi['format']) ? (string)$kpi['format'] : 'number',
+                'decimals' => isset($kpi['decimals']) ? (int)$kpi['decimals'] : 0,
+                'suffix' => isset($kpi['suffix']) ? (string)$kpi['suffix'] : '',
+                'sparkline' => null,
+            ];
+            // Change against the previous period of the same length.
+            if (!empty($kpi['compare']) && isset($filters['STARTTIME'], $filters['ENDTIME'])
+                    && $filters['ENDTIME'] > $filters['STARTTIME']) {
+                $span = $filters['ENDTIME'] - $filters['STARTTIME'];
+                $prevfilters = ['STARTTIME' => $filters['STARTTIME'] - $span, 'ENDTIME' => $filters['STARTTIME'] - 1] + $filters;
+                $prev = self::get_dataset($record, self::context_vars($courseid, $prevfilters), $prevfilters);
+                $out['previous'] = transform::aggregate_all($prev, $column, $agg);
+            }
+            if (!empty($tconfig['dimension']) && $ds->rows) {
+                $out['sparkline'] = (new transform($tconfig, $tz, $other))->apply($ds);
+            }
+            return $out;
+        }
+
+        $result = $ds->rows ? (new transform($tconfig, $tz, $other))->apply($ds)
+            : ['labels' => [], 'series' => [], 'dimensiontype' => 'index'];
+        return [
+            'type' => 'chart',
+            'charttype' => isset($config['charttype']) && in_array($config['charttype'], widget::CHART_TYPES, true)
+                ? $config['charttype'] : 'bar',
+            'showlegend' => !isset($config['showlegend']) || !empty($config['showlegend']),
+            'labels' => $result['labels'],
+            'series' => $result['series'],
+            'dimensiontype' => $result['dimensiontype'],
+            'truncated' => $ds->truncated,
+        ];
+    }
+}
