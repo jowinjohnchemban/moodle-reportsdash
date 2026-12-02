@@ -32,4 +32,18 @@ $functions = [
         'ajax' => true,
         'loginrequired' => true,
     ],
+    'local_reportsdash_preview_widget' => [
+        'classname' => 'local_reportsdash\external\preview_widget',
+        'description' => 'Run unsaved widget settings for the live preview in the widget editor.',
+        'type' => 'read',
+        'ajax' => true,
+        'loginrequired' => true,
+    ],
+    'local_reportsdash_save_layout' => [
+        'classname' => 'local_reportsdash\external\save_layout',
+        'description' => 'Save the positions and sizes of the widgets on a dashboard.',
+        'type' => 'write',
+        'ajax' => true,
+        'loginrequired' => true,
+    ],
 ];

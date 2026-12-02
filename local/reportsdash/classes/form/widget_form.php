@@ -17,32 +17,63 @@
 namespace local_reportsdash\form;
 
 use local_reportsdash\local\transform;
+use local_reportsdash\local\widget_editor;
 use local_reportsdash\persistent\widget;
 
-defined('MOODLE_INTERNAL') || die();
-
-global $CFG;
-require_once($CFG->libdir . '/formslib.php');
-
 /**
- * Create or edit a widget. Phase 2 replaces this page with a modal editor and live preview.
+ * Create or edit a widget, in a modal on the dashboard (with live preview) or on edit_widget.php.
  *
- * Custom data: 'sources' (id => name), 'columns' (column names of the saved source, may be empty),
- * 'columnsource' (id of the source those columns belong to).
+ * The form finds its widget from the 'id' parameter, or its dashboard from 'dashid' for a new widget.
  *
  * @package    local_reportsdash
  * @copyright  2026
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class widget_form extends \moodleform {
+class widget_form extends \core_form\dynamic_form {
+
+    /** @var array|null [dashboard, widget|null], loaded once. */
+    protected $target = null;
+
+    /**
+     * The dashboard and widget this form edits.
+     *
+     * @return array [dashboard, widget|null]
+     */
+    protected function get_target(): array {
+        if ($this->target === null) {
+            $this->target = widget_editor::load($this->optional_param('id', 0, PARAM_INT),
+                $this->optional_param('dashid', 0, PARAM_INT));
+        }
+        return $this->target;
+    }
+
+    /**
+     * Shown in a modal (rather than on edit_widget.php)?
+     *
+     * @return bool
+     */
+    protected function in_modal(): bool {
+        return $this->_ajaxformdata !== null || (defined('AJAX_SCRIPT') && AJAX_SCRIPT);
+    }
+
+    /**
+     * Course used to sample a source's columns.
+     *
+     * @return int
+     */
+    protected function sample_courseid(): int {
+        [$dash] = $this->get_target();
+        return $dash->get_courseid() ?: SITEID;
+    }
+
 
     /**
      * Definition.
      */
     protected function definition() {
         $mform = $this->_form;
-        $sources = $this->_customdata['sources'] ?? [];
-        $columns = $this->_customdata['columns'] ?? [];
+        [, $widget] = $this->get_target();
+        $sources = widget_editor::sources_for($widget);
         $s = function($key) {
             return get_string($key, 'local_reportsdash');
         };
@@ -64,10 +95,25 @@ class widget_form extends \moodleform {
 
         $mform->addElement('select', 'sourceid', $s('source'), [0 => get_string('choosedots')] + $sources);
         $mform->hideIf('sourceid', 'type', 'eq', 'text');
-        if ($columns) {
-            $mform->addElement('static', 'columnlist', $s('availablecolumns'),
-                \html_writer::tag('code', s(implode(', ', $columns))));
-            $mform->hideIf('columnlist', 'type', 'eq', 'text');
+        if (!$sources) {
+            $mform->addElement('static', 'nosources', '', \html_writer::div($s('nosourcesavailable'), 'alert alert-warning'));
+        }
+
+        if ($this->in_modal()) {
+            // Live preview and the source's columns, filled in by local_reportsdash/widget_editor.
+            $mform->addElement('html', \html_writer::div(
+                \html_writer::div('', 'rd-preview-columns small mb-2', ['data-region' => 'rd-columns']) .
+                \html_writer::div('', 'rd-preview-body', ['data-region' => 'rd-preview']),
+                'rd-preview local-reportsdash card card-body p-2 mb-3',
+                ['aria-live' => 'polite', 'aria-label' => $s('preview')]));
+        } else {
+            $sourceid = $this->optional_param('sourceid', $widget ? (int)$widget->get('sourceid') : 0, PARAM_INT);
+            $columns = $sourceid ? array_column(widget_editor::columns_of($sourceid, $this->sample_courseid()), 'name') : [];
+            if ($columns) {
+                $mform->addElement('static', 'columnlist', $s('availablecolumns'),
+                    \html_writer::tag('code', s(implode(', ', $columns))));
+                $mform->hideIf('columnlist', 'type', 'eq', 'text');
+            }
         }
 
         // Chart options.
@@ -159,7 +205,9 @@ class widget_form extends \moodleform {
         $mform->addElement('select', 'h', $s('height'), $heights);
         $mform->setDefault('h', 4);
 
-        $this->add_action_buttons(true, get_string('savechanges'));
+        if (!$this->in_modal()) {
+            $this->add_action_buttons(true, get_string('savechanges'));
+        }
     }
 
     /**
@@ -171,12 +219,21 @@ class widget_form extends \moodleform {
      */
     public function validation($data, $files) {
         $errors = parent::validation($data, $files);
-        if ($data['type'] !== 'text' && empty($data['sourceid'])) {
-            $errors['sourceid'] = get_string('required');
+        if ($data['type'] === 'text') {
+            return $errors;
         }
-        $columns = $this->_customdata['columns'] ?? [];
-        // Columns are known only for the source the widget was saved with.
-        if ($columns && (int)$data['sourceid'] === (int)($this->_customdata['columnsource'] ?? 0)) {
+        [, $widget] = $this->get_target();
+        if (empty($data['sourceid'])) {
+            $errors['sourceid'] = get_string('required');
+            return $errors;
+        }
+        if (!widget_editor::can_pick_source((int)$data['sourceid'], $widget)) {
+            $errors['sourceid'] = get_string('invalidsource', 'local_reportsdash');
+            return $errors;
+        }
+        // Check column names against a sample of the chosen source (skipped when it returns no rows).
+        $columns = array_column(widget_editor::columns_of((int)$data['sourceid'], $this->sample_courseid()), 'name');
+        if ($columns) {
             $check = ['dimension' => $data['dimension'], 'splitby' => $data['splitby'], 'kpicolumn' => $data['kpicolumn']];
             foreach (self::parse_series((string)$data['series']) as $series) {
                 if (!in_array($series['column'], $columns, true)) {
@@ -190,6 +247,54 @@ class widget_form extends \moodleform {
             }
         }
         return $errors;
+    }
+
+    /**
+     * Context of the dashboard.
+     *
+     * @return \context
+     */
+    protected function get_context_for_dynamic_submission(): \context {
+        [$dash] = $this->get_target();
+        return $dash->get_context();
+    }
+
+    /**
+     * Only dashboard editors.
+     */
+    protected function check_access_for_dynamic_submission(): void {
+        [$dash] = $this->get_target();
+        widget_editor::require_edit($dash);
+    }
+
+    /**
+     * Save.
+     *
+     * @return array ['id' => widget id]
+     */
+    public function process_dynamic_submission() {
+        [$dash, $widget] = $this->get_target();
+        $saved = widget_editor::save($dash, $widget, $this->get_data());
+        return ['id' => (int)$saved->get('id')];
+    }
+
+    /**
+     * Load the widget's values.
+     */
+    public function set_data_for_dynamic_submission(): void {
+        [$dash, $widget] = $this->get_target();
+        $this->set_data(widget_editor::form_data($dash, $widget));
+    }
+
+    /**
+     * Page with the same form, for people without JavaScript.
+     *
+     * @return \moodle_url
+     */
+    protected function get_page_url_for_dynamic_submission(): \moodle_url {
+        [$dash, $widget] = $this->get_target();
+        return new \moodle_url('/local/reportsdash/edit_widget.php',
+            $widget ? ['id' => $widget->get('id')] : ['dashid' => $dash->get('id')]);
     }
 
     /**

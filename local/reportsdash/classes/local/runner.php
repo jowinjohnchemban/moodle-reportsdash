@@ -91,6 +91,46 @@ class runner {
     }
 
     /**
+     * A Y-m-d date in the user's timezone as a timestamp: start of the day, or its last second.
+     *
+     * @param string $value
+     * @param bool $endofday
+     * @return int 0 when not a date.
+     */
+    public static function parse_date(string $value, bool $endofday = false): int {
+        if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', trim($value), $m) || !checkdate((int)$m[2], (int)$m[3], (int)$m[1])) {
+            return 0;
+        }
+        return $endofday ? make_timestamp((int)$m[1], (int)$m[2], (int)$m[3], 23, 59, 59)
+            : make_timestamp((int)$m[1], (int)$m[2], (int)$m[3], 0, 0, 0);
+    }
+
+    /**
+     * Accept the filter bar's own names (startdate, enddate as Y-m-d, filtercourse) next to
+     * starttime, endtime and courses, so the page URL and the data requests use the same values.
+     *
+     * @param array $raw
+     * @return array
+     */
+    public static function normalise_filters(array $raw): array {
+        $out = [];
+        foreach ($raw as $name => $value) {
+            $lower = strtolower((string)$name);
+            if (($lower === 'startdate' || $lower === 'enddate') && is_scalar($value)) {
+                $time = self::parse_date((string)$value, $lower === 'enddate');
+                if ($time) {
+                    $out[$lower === 'startdate' ? 'starttime' : 'endtime'] = $time;
+                }
+            } else if ($lower === 'filtercourse') {
+                $out['courses'] = is_scalar($value) ? (int)$value : 0;
+            } else {
+                $out[$name] = $value;
+            }
+        }
+        return $out;
+    }
+
+    /**
      * Keep only filters the source uses, with clean values. A chosen course must be one the user can see.
      *
      * @param array $raw Name => value from the request (names case-insensitive).
@@ -170,19 +210,22 @@ class runner {
      * @param widget $widget
      * @param int $courseid Resolved course id.
      * @param array $rawfilters
+     * @param array|null $columns Set to the source's columns (name, type), for the widget editor.
      * @return array
      */
-    public static function widget_data(widget $widget, int $courseid, array $rawfilters): array {
+    public static function widget_data(widget $widget, int $courseid, array $rawfilters, ?array &$columns = null): array {
         $config = $widget->get_json('config');
         $type = $widget->get('type');
+        $columns = [];
         if ($type === 'text') {
             return ['type' => 'text'];
         }
         $record = new source($widget->get('sourceid'));
         $impl = source_impl::create($record);
-        $filters = self::clean_filters($rawfilters, $impl);
+        $filters = self::clean_filters(self::normalise_filters($rawfilters), $impl);
         $vars = self::context_vars($courseid, $filters);
         $ds = self::get_dataset($record, $vars, $filters);
+        $columns = $ds->columns;
         $tz = \core_date::get_user_timezone_object();
         $other = get_string('other', 'local_reportsdash');
 
