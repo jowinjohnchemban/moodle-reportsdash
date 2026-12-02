@@ -12,4 +12,17 @@
       <copyright>2014-2026 Chart.js Contributors</copyright>
     </copyrights>
   </library>
+  <library>
+    <location>amd/src/vendor/gridstack-lazy.js</location>
+    <name>gridstack.js</name>
+    <description>Drag-and-drop dashboard grid layout, used by the layout editor. Its CSS is included at the end of styles.css.</description>
+    <license>MIT</license>
+    <version>14.1.1</version>
+    <licenseversion></licenseversion>
+    <repository>https://github.com/gridstack/gridstack.js</repository>
+    <copyrights>
+      <copyright>2019-2026 Alain Dumesny</copyright>
+      <copyright>2014-2018 Pavel Reznikov, Dylan Weiss</copyright>
+    </copyrights>
+  </library>
 </libraries>
