@@ -17,16 +17,18 @@
 {{!
     @template local_reportsdash/dashboard
 
-    A dashboard: header, filter bar and widgets on a 12-column grid.
-    Widget bodies are filled in by local_reportsdash/dashboard.
+    A dashboard: header (export, edit layout), filter bar and widgets on a 12-column grid.
+    Widget bodies are filled in by local_reportsdash/dashboard. Each widget is also a gridstack item
+    (gs-x, gs-y, gs-w, gs-h) so the layout editor can move and resize it.
 
     Example context (json):
     {
         "id": 1, "uniqid": "rd123", "name": "Site overview", "description": "", "showheader": true,
-        "canedit": true, "editurl": "#", "addwidgeturl": "#", "hasfilters": true, "filteraction": "#",
+        "canedit": true, "caneditlayout": true, "canexportdash": true, "editurl": "#", "addwidgeturl": "#",
+        "hasfilters": true, "filteraction": "#",
         "hiddenparams": [{"name": "id", "value": 1}], "hasdaterange": true, "startdate": "2026-01-01",
         "enddate": "", "hascourse": false, "courses": [], "haswidgets": true, "jsconfig": "{}",
-        "widgets": [{"id": 3, "title": "Enrolments", "type": "chart", "istext": false, "colstart": 1,
+        "widgets": [{"id": 3, "title": "Enrolments", "type": "chart", "istext": false, "x": 0, "y": 0, "colstart": 1,
             "rowstart": 1, "w": 6, "h": 4, "canedit": true, "editurl": "#", "deleteurl": "#",
             "canexport": true, "exporturl": "#"}]
     }
@@ -37,12 +39,26 @@
         <div>
             {{#description}}<div class="rd-description text-muted">{{{description}}}</div>{{/description}}
         </div>
-        {{#canedit}}
-        <div class="rd-actions btn-group">
-            <a class="btn btn-secondary btn-sm" href="{{addwidgeturl}}">{{#pix}}t/add, core{{/pix}} {{#str}}addwidget, local_reportsdash{{/str}}</a>
-            <a class="btn btn-secondary btn-sm" href="{{editurl}}">{{#pix}}t/edit, core{{/pix}} {{#str}}editdashboard, local_reportsdash{{/str}}</a>
+        <div class="rd-actions d-flex flex-wrap align-items-center">
+            {{#canexportdash}}
+            <div class="btn-group mr-2 me-2 mb-1" role="group" aria-label="{{#str}}exportdashboard, local_reportsdash{{/str}}">
+                <button type="button" class="btn btn-secondary btn-sm" data-action="export-png" title="{{#str}}exportimage_help, local_reportsdash{{/str}}">{{#str}}exportimage, local_reportsdash{{/str}}</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-action="export-pdf" title="{{#str}}exportpdf_help, local_reportsdash{{/str}}">{{#str}}exportpdf, local_reportsdash{{/str}}</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-action="export-html" title="{{#str}}exporthtml_help, local_reportsdash{{/str}}">{{#str}}exporthtml, local_reportsdash{{/str}}</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-action="export-print">{{#str}}print, local_reportsdash{{/str}}</button>
+            </div>
+            {{/canexportdash}}
+            {{#canedit}}
+            <span class="small text-muted mr-2 me-2 mb-1" data-region="layoutstatus" aria-live="polite"></span>
+            <div class="btn-group mb-1">
+                {{#caneditlayout}}
+                <button type="button" class="btn btn-secondary btn-sm" data-action="editlayout" aria-pressed="false">{{#pix}}i/dragdrop, core{{/pix}} <span data-region="label">{{#str}}editlayout, local_reportsdash{{/str}}</span></button>
+                {{/caneditlayout}}
+                <a class="btn btn-secondary btn-sm" href="{{addwidgeturl}}" data-action="addwidget">{{#pix}}t/add, core{{/pix}} {{#str}}addwidget, local_reportsdash{{/str}}</a>
+                <a class="btn btn-secondary btn-sm" href="{{editurl}}">{{#pix}}t/edit, core{{/pix}} {{#str}}editdashboard, local_reportsdash{{/str}}</a>
+            </div>
+            {{/canedit}}
         </div>
-        {{/canedit}}
     </div>
     {{/showheader}}
 
@@ -72,17 +88,18 @@
     {{#haswidgets}}
     <div class="rd-grid">
         {{#widgets}}
-        <section class="rd-widget card" data-widgetid="{{id}}" data-type="{{type}}"
-                style="grid-column: {{colstart}} / span {{w}}; grid-row: {{rowstart}} / span {{h}}; --rd-h: {{h}};"
+        <div class="rd-item grid-stack-item" gs-id="{{id}}" gs-x="{{x}}" gs-y="{{y}}" gs-w="{{w}}" gs-h="{{h}}"
+                style="grid-column: {{colstart}} / span {{w}}; grid-row: {{rowstart}} / span {{h}}; --rd-h: {{h}};">
+        <section class="rd-widget card grid-stack-item-content" data-widgetid="{{id}}" data-type="{{type}}"
                 aria-labelledby="rd-widget-title-{{id}}">
-            <div class="card-header d-flex align-items-center py-2">
+            <div class="card-header rd-drag d-flex align-items-center py-2">
                 <h3 class="h6 mb-0 flex-grow-1 text-truncate" id="rd-widget-title-{{id}}">{{title}}</h3>
                 {{#canexport}}
-                <a class="btn btn-link btn-sm p-0 ml-2 ms-2" href="{{exporturl}}" title="{{#str}}exportcsv, local_reportsdash{{/str}}">{{#pix}}t/download, core, {{#str}}exportcsv, local_reportsdash{{/str}}{{/pix}}</a>
+                <a class="btn btn-link btn-sm p-0 ml-2 ms-2" href="{{exporturl}}" data-action="csv" title="{{#str}}exportcsv, local_reportsdash{{/str}}">{{#pix}}t/download, core, {{#str}}exportcsv, local_reportsdash{{/str}}{{/pix}}</a>
                 <button type="button" class="btn btn-link btn-sm p-0 ml-2 ms-2 rd-png" data-action="png" title="{{#str}}exportpng, local_reportsdash{{/str}}" hidden>{{#pix}}i/export, core, {{#str}}exportpng, local_reportsdash{{/str}}{{/pix}}</button>
                 {{/canexport}}
                 {{#canedit}}
-                <a class="btn btn-link btn-sm p-0 ml-2 ms-2" href="{{editurl}}" title="{{#str}}edit{{/str}}">{{#pix}}t/edit, core, {{#str}}edit{{/str}}{{/pix}}</a>
+                <a class="btn btn-link btn-sm p-0 ml-2 ms-2" href="{{editurl}}" data-action="editwidget" title="{{#str}}edit{{/str}}">{{#pix}}t/edit, core, {{#str}}edit{{/str}}{{/pix}}</a>
                 <a class="btn btn-link btn-sm p-0 ml-2 ms-2" href="{{deleteurl}}" title="{{#str}}delete{{/str}}">{{#pix}}t/delete, core, {{#str}}delete{{/str}}{{/pix}}</a>
                 {{/canedit}}
             </div>
@@ -91,6 +108,7 @@
                 {{^istext}}<div class="rd-loading text-center text-muted py-4">{{#pix}}i/loading, core, {{#str}}loading, local_reportsdash{{/str}}{{/pix}}</div>{{/istext}}
             </div>
         </section>
+        </div>
         {{/widgets}}
     </div>
     {{/haswidgets}}

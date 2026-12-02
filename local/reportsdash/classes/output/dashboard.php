@@ -17,6 +17,7 @@
 namespace local_reportsdash\output;
 
 use local_reportsdash\local\access;
+use local_reportsdash\local\runner;
 use local_reportsdash\persistent\dashboard as dashboard_record;
 
 /**
@@ -73,13 +74,13 @@ class dashboard implements \renderable, \templatable {
      */
     public static function filters_from_request(): array {
         $filters = [];
-        $start = optional_param('startdate', '', PARAM_RAW_TRIMMED);
-        $end = optional_param('enddate', '', PARAM_RAW_TRIMMED);
-        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $start, $m)) {
-            $filters['starttime'] = make_timestamp((int)$m[1], (int)$m[2], (int)$m[3], 0, 0, 0);
+        $start = runner::parse_date(optional_param('startdate', '', PARAM_RAW_TRIMMED));
+        $end = runner::parse_date(optional_param('enddate', '', PARAM_RAW_TRIMMED), true);
+        if ($start) {
+            $filters['starttime'] = $start;
         }
-        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $end, $m)) {
-            $filters['endtime'] = make_timestamp((int)$m[1], (int)$m[2], (int)$m[3], 23, 59, 59);
+        if ($end) {
+            $filters['endtime'] = $end;
         }
         $course = optional_param('filtercourse', 0, PARAM_INT);
         if ($course && access::can_use_course($course)) {
@@ -114,6 +115,8 @@ class dashboard implements \renderable, \templatable {
                 'title' => format_string($w->get('title'), true, ['context' => $context]),
                 'type' => $w->get('type'),
                 'istext' => $w->get('type') === 'text',
+                'x' => $this->onlywidget ? 0 : $placed['x'],
+                'y' => $this->onlywidget ? 0 : $placed['y'],
                 'colstart' => $this->onlywidget ? 1 : $placed['x'] + 1,
                 'rowstart' => $this->onlywidget ? 1 : $placed['y'] + 1,
                 'w' => $this->onlywidget ? 12 : $placed['w'],
@@ -130,7 +133,7 @@ class dashboard implements \renderable, \templatable {
                     ['id' => $w->get('id'), 'action' => 'delete']))->out(false);
             }
             if ($item['canexport']) {
-                $params = ['widgetid' => $w->get('id'), 'courseid' => $this->courseid] + $this->url_filters();
+                $params = ['widgetid' => $w->get('id'), 'courseid' => $this->courseid] + $this->filter_params();
                 $item['exporturl'] = (new \moodle_url('/local/reportsdash/export.php', $params + ['format' => 'csv']))->out(false);
             }
             $widgets[] = $item;
@@ -146,6 +149,7 @@ class dashboard implements \renderable, \templatable {
             }
         }
         $hidden = [];
+        $canexportdash = $canexport && $this->showheader && !$this->onlywidget && !empty($widgets);
         foreach ($this->pageurl->params() as $name => $value) {
             if (!in_array($name, ['startdate', 'enddate', 'filtercourse'], true)) {
                 $hidden[] = ['name' => $name, 'value' => $value];
@@ -160,6 +164,8 @@ class dashboard implements \renderable, \templatable {
                 $dash->get('descriptionformat'), ['context' => $context]) : '',
             'showheader' => $this->showheader,
             'canedit' => $canedit && $this->showheader,
+            'caneditlayout' => $canedit && $this->showheader && !$this->onlywidget,
+            'canexportdash' => $canexportdash,
             'editurl' => (new \moodle_url('/local/reportsdash/edit_dashboard.php', ['id' => $id]))->out(false),
             'addwidgeturl' => (new \moodle_url('/local/reportsdash/edit_widget.php', ['dashid' => $id]))->out(false),
             'hasfilters' => ($hasdaterange || $hascourse) && $this->showheader,
@@ -172,19 +178,31 @@ class dashboard implements \renderable, \templatable {
             'courses' => $courses,
             'widgets' => $widgets,
             'haswidgets' => !empty($widgets),
-            'jsconfig' => json_encode(['courseid' => $this->courseid, 'filters' => (object)$this->filters]),
+            'jsconfig' => json_encode([
+                'dashid' => $id,
+                'courseid' => $this->courseid,
+                'filters' => (object)$this->filter_params(),
+                'name' => format_string($dash->get('name'), true, ['context' => $context]),
+                'canedit' => $canedit && $this->showheader && !$this->onlywidget,
+            ]),
         ];
     }
 
     /**
-     * Filters as URL parameters (for export links).
+     * Filters as the filter bar's URL parameters (startdate, enddate, filtercourse), for export links and the JS.
      *
      * @return array
      */
-    protected function url_filters(): array {
+    protected function filter_params(): array {
         $params = [];
-        foreach ($this->filters as $k => $v) {
-            $params['f_' . $k] = $v;
+        if (!empty($this->filters['starttime'])) {
+            $params['startdate'] = userdate($this->filters['starttime'], '%Y-%m-%d', 99, false);
+        }
+        if (!empty($this->filters['endtime'])) {
+            $params['enddate'] = userdate($this->filters['endtime'], '%Y-%m-%d', 99, false);
+        }
+        if (!empty($this->filters['courses'])) {
+            $params['filtercourse'] = (int)$this->filters['courses'];
         }
         return $params;
     }

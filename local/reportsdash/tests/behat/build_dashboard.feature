@@ -33,16 +33,26 @@ Feature: Build a dashboard from an SQL source
       | Name          | Overview                                |
       | audiencetype  | Everyone who can see the page it is on |
     And I press "Save changes"
-    And I follow "Add widget"
-    And I set the following fields to these values:
+    And I click on "Add widget" "link"
+    And I set the following fields in the "Add widget" "dialogue" to these values:
       | Title       | Courses chart |
       | Widget type | Chart         |
       | Data source | Courses       |
       | Dimension   | shortname     |
       | Values      | n:sum         |
-    And I press "Save changes"
+    # The live preview lists the columns of the chosen source.
+    And I should see "Columns in this source" in the "Add widget" "dialogue"
+    And I click on "Save changes" "button" in the "Add widget" "dialogue"
     Then I should see "Courses chart"
     And I should not see "This widget could not be loaded"
+    And "Image" "button" should exist
+    And "PDF" "button" should exist
+    And "HTML" "button" should exist
+    # Layout editing mode can be switched on and off.
+    And I click on "Edit layout" "button"
+    And "Done" "button" should exist
+    And I click on "Done" "button"
+    And "Edit layout" "button" should exist
     And I log out
 
     And I log in as "student1"
@@ -51,12 +61,26 @@ Feature: Build a dashboard from an SQL source
     Then I should see "Courses chart"
     And I should not see "Add widget"
     And I should not see "Edit dashboard"
+    And "Edit layout" "button" should not exist
 
   Scenario: Unsafe SQL is refused
     Given I log in as "admin"
-    And I visit "/local/reportsdash/edit_source.php"
+    And I visit "/local/reportsdash/edit_source.php?type=sql"
     And I set the following fields to these values:
       | Name      | Bad                |
       | SQL query | DELETE FROM {user} |
     And I press "Save changes"
     Then I should see "The query must start with SELECT or WITH."
+
+  Scenario: A Report builder custom report can be used as a source
+    Given the following "core_reportbuilder > Reports" exist:
+      | name      | source                                   | default |
+      | User list | core_user\reportbuilder\datasource\users | 1       |
+    And I log in as "admin"
+    And I visit "/local/reportsdash/index.php"
+    And I press "New Report builder source"
+    And I set the following fields to these values:
+      | Name          | Users from Report builder |
+      | Custom report | User list                 |
+    And I press "Save changes"
+    Then I should see "student1" in the "generaltable" "table"

@@ -14,9 +14,8 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Loads each widget's data when it scrolls into view and renders charts, KPI tiles and tables.
- *
- * All text from data is inserted with textContent, never as HTML.
+ * A dashboard on a page: loads each widget when it scrolls into view, applies the filter bar
+ * without reloading (keeping the values in the URL), and starts the layout editor and the exports.
  *
  * @module     local_reportsdash/dashboard
  * @copyright  2026
@@ -24,240 +23,283 @@
  */
 
 import Ajax from 'core/ajax';
-import {get_strings as getStrings} from 'core/str';
-import {renderChart, renderSparkline, numberFormatter} from 'local_reportsdash/chart/renderer';
+import Notification from 'core/notification';
+import {strings, renderPayload, renderError, el} from 'local_reportsdash/render';
 
-const STRINGS = ['nodata', 'other', 'truncatedshort', 'datatable', 'loadfailed', 'chartsummary', 'previousperiod'];
+/** Filter bar fields, as in the page URL and in export links. */
+const FILTER_FIELDS = ['startdate', 'enddate', 'filtercourse'];
 
-let stringsPromise = null;
-
-/**
- * Lang strings, fetched once.
- *
- * @returns {Promise<object>}
- */
-const strings = () => {
-    if (!stringsPromise) {
-        stringsPromise = Promise.resolve(getStrings(STRINGS.map((key) => ({key, component: 'local_reportsdash'}))))
-            .then((values) => STRINGS.reduce((acc, key, i) => Object.assign(acc, {[key]: values[i]}), {}));
-    }
-    return stringsPromise;
-};
+/** Session key that re-opens edit mode after a reload. */
+export const resumeKey = (dashid) => `local_reportsdash_edit_${dashid}`;
 
 /**
- * Create an element.
- *
- * @param {string} tag
- * @param {string} className
- * @param {string} text
- * @returns {HTMLElement}
+ * One dashboard on the page.
  */
-const el = (tag, className = '', text = '') => {
-    const node = document.createElement(tag);
-    if (className) {
-        node.className = className;
-    }
-    if (text) {
-        node.textContent = text;
-    }
-    return node;
-};
+export class Dashboard {
 
-/**
- * Accessible table version of chart data, visually hidden.
- *
- * @param {object} payload
- * @param {object} str
- * @returns {HTMLElement}
- */
-const dataTable = (payload, str) => {
-    const fmt = numberFormatter();
-    const table = el('table', 'sr-only visually-hidden');
-    table.appendChild(el('caption', '', str.datatable));
-    const head = table.createTHead().insertRow();
-    head.appendChild(el('th', '', ''));
-    (payload.series || []).forEach((s) => head.appendChild(el('th', '', s.label)));
-    const body = table.createTBody();
-    (payload.labels || []).forEach((label, i) => {
-        const row = body.insertRow();
-        row.appendChild(el('th', '', String(label)));
-        (payload.series || []).forEach((s) => row.appendChild(el('td', '', fmt(s.data[i]))));
-    });
-    return table;
-};
-
-/**
- * Format a KPI value.
- *
- * @param {number|null} value
- * @param {object} payload
- * @returns {string}
- */
-const formatKpi = (value, payload) => {
-    if (value === null || value === undefined) {
-        return '–';
+    /**
+     * Constructor.
+     *
+     * @param {HTMLElement} root
+     */
+    constructor(root) {
+        this.root = root;
+        try {
+            this.config = JSON.parse(root.dataset.config || '{}');
+        } catch (e) {
+            this.config = {};
+        }
+        this.config.filters = this.config.filters || {};
+        /** @type {Map<string, {payload: object|null, charts: object[], promise: Promise}>} */
+        this.state = new Map();
+        this.observer = null;
     }
-    const decimals = payload.decimals || 0;
-    const opts = {minimumFractionDigits: decimals, maximumFractionDigits: decimals};
-    const locale = document.documentElement.lang || undefined;
-    if (payload.format === 'percent') {
-        return new Intl.NumberFormat(locale, opts).format(value) + '%';
-    }
-    if (payload.format === 'duration') {
-        const s = Math.round(value);
-        const h = Math.floor(s / 3600);
-        const m = Math.floor((s % 3600) / 60);
-        return h ? `${h}h ${m}m` : `${m}m ${s % 60}s`;
-    }
-    return new Intl.NumberFormat(locale, opts).format(value) + (payload.suffix ? ' ' + payload.suffix : '');
-};
 
-/**
- * Render a chart widget.
- *
- * @param {HTMLElement} widget
- * @param {HTMLElement} body
- * @param {object} payload
- * @param {object} str
- */
-const showChart = (widget, body, payload, str) => {
-    const box = el('div', 'rd-chart');
-    const canvas = el('canvas');
-    canvas.setAttribute('role', 'img');
-    const title = widget.querySelector('h3');
-    canvas.setAttribute('aria-label', str.chartsummary.replace('{$a}', title ? title.textContent : ''));
-    box.appendChild(canvas);
-    body.appendChild(box);
-    body.appendChild(dataTable(payload, str));
-    const chart = renderChart(canvas, payload, {other: str.other});
-
-    const png = widget.querySelector('[data-action="png"]');
-    if (png) {
-        png.hidden = false;
-        png.addEventListener('click', () => {
-            const a = document.createElement('a');
-            a.href = chart.toBase64Image('image/png', 1);
-            a.download = (title ? title.textContent.trim() : 'chart') + '.png';
-            a.click();
-        });
+    /**
+     * Grid element.
+     *
+     * @returns {HTMLElement|null}
+     */
+    get grid() {
+        return this.root.querySelector('.rd-grid');
     }
-};
 
-/**
- * Render a KPI tile.
- *
- * @param {HTMLElement} body
- * @param {object} payload
- * @param {object} str
- */
-const showKpi = (body, payload, str) => {
-    const tile = el('div', 'rd-kpi');
-    tile.appendChild(el('div', 'rd-kpi-value', formatKpi(payload.value, payload)));
-    if (payload.previous !== null && payload.previous !== undefined && payload.value !== null) {
-        const diff = payload.value - payload.previous;
-        const pct = payload.previous ? (diff / Math.abs(payload.previous)) * 100 : null;
-        const up = diff >= 0;
-        const arrow = up ? '▲' : '▼';
-        const text = pct === null ? `${arrow} ${formatKpi(Math.abs(diff), payload)}`
-            : `${arrow} ${Math.abs(pct).toFixed(1)}%`;
-        const delta = el('div', 'rd-kpi-delta small ' + (up ? 'up' : 'down'), text);
-        delta.appendChild(el('span', 'text-muted ml-1 ms-1', str.previousperiod));
-        tile.appendChild(delta);
+    /**
+     * All widget cards.
+     *
+     * @returns {HTMLElement[]}
+     */
+    widgets() {
+        return Array.from(this.root.querySelectorAll('.rd-widget'));
     }
-    if (payload.sparkline && payload.sparkline.labels && payload.sparkline.labels.length > 1) {
-        const spark = el('div', 'rd-kpi-spark mt-2');
-        const canvas = el('canvas');
-        canvas.setAttribute('aria-hidden', 'true');
-        spark.appendChild(canvas);
-        tile.appendChild(spark);
-        body.appendChild(tile);
-        renderSparkline(canvas, payload.sparkline);
-        return;
+
+    /**
+     * Widgets that load data (all but text).
+     *
+     * @returns {HTMLElement[]}
+     */
+    dataWidgets() {
+        return this.widgets().filter((w) => w.dataset.type !== 'text');
     }
-    body.appendChild(tile);
-};
 
-/**
- * Render a table widget.
- *
- * @param {HTMLElement} body
- * @param {object} payload
- */
-const showTable = (body, payload) => {
-    const dateFmt = new Intl.DateTimeFormat(document.documentElement.lang || undefined,
-        {dateStyle: 'medium', timeStyle: 'short'});
-    const fmt = numberFormatter();
-    const table = el('table', 'table table-sm table-striped rd-table mb-0');
-    const head = table.createTHead().insertRow();
-    payload.columns.forEach((c) => head.appendChild(el('th', '', c.name)));
-    const tbody = table.createTBody();
-    payload.rows.forEach((row) => {
-        const tr = tbody.insertRow();
-        row.forEach((v, i) => {
-            const type = payload.columns[i].type;
-            let text = v === null ? '' : String(v);
-            if (type === 'timestamp' && +v > 0) {
-                text = dateFmt.format(new Date(+v * 1000));
-            } else if ((type === 'int' || type === 'float') && v !== null && v !== '') {
-                text = fmt(v);
-            }
-            const td = el('td', type === 'int' || type === 'float' ? 'text-right text-end' : '', text);
-            tr.appendChild(td);
-        });
-    });
-    body.appendChild(table);
-};
+    /**
+     * Fetch and draw one widget.
+     *
+     * @param {HTMLElement} widget
+     * @returns {Promise}
+     */
+    load(widget) {
+        const id = widget.dataset.widgetid;
+        this.destroy(id);
+        const body = widget.querySelector('.rd-body');
+        const title = (widget.querySelector('h3') || {}).textContent || '';
+        const request = {
+            methodname: 'local_reportsdash_get_widget_data',
+            args: {
+                widgetid: parseInt(id, 10),
+                courseid: this.config.courseid || 0,
+                filters: JSON.stringify(this.config.filters),
+            },
+        };
+        const entry = {payload: null, charts: [], promise: null};
+        entry.promise = Promise.all([Promise.resolve(Ajax.call([request])[0]), strings()])
+            .then(([response, str]) => {
+                entry.payload = JSON.parse(response.data);
+                entry.charts = renderPayload(body, entry.payload, str, title.trim());
+                this.bindPng(widget, entry);
+                return entry;
+            })
+            .catch((error) => strings().then((str) => {
+                renderError(body, str, error && error.message ? error.message : '');
+                return entry;
+            }));
+        this.state.set(id, entry);
+        return entry.promise;
+    }
 
-/**
- * Fetch and render one widget.
- *
- * @param {HTMLElement} widget
- * @param {object} config Dashboard config {courseid, filters}.
- */
-const loadWidget = (widget, config) => {
-    const body = widget.querySelector('.rd-body');
-    const request = {
-        methodname: 'local_reportsdash_get_widget_data',
-        args: {
-            widgetid: parseInt(widget.dataset.widgetid, 10),
-            courseid: config.courseid || 0,
-            filters: JSON.stringify(config.filters || {}),
-        },
-    };
-    Promise.all([Promise.resolve(Ajax.call([request])[0]), strings()])
-        .then(([response, str]) => {
-            const payload = JSON.parse(response.data);
-            body.textContent = '';
-            const empty = (payload.type === 'chart' && !(payload.labels || []).length)
-                || (payload.type === 'table' && !payload.rows.length);
-            if (empty) {
-                body.appendChild(el('div', 'text-muted text-center py-4', str.nodata));
-                return;
-            }
-            if (payload.type === 'chart') {
-                showChart(widget, body, payload, str);
-            } else if (payload.type === 'kpi') {
-                showKpi(body, payload, str);
-            } else if (payload.type === 'table') {
-                showTable(body, payload);
-            }
-            if (payload.truncated) {
-                body.appendChild(el('div', 'small text-muted mt-1', str.truncatedshort));
-            }
+    /**
+     * Destroy the charts of a widget before it is drawn again.
+     *
+     * @param {string} id
+     */
+    destroy(id) {
+        const old = this.state.get(id);
+        if (old) {
+            old.charts.forEach((c) => c.destroy());
+            this.state.delete(id);
+        }
+    }
+
+    /**
+     * The widget's "download chart image" button.
+     *
+     * @param {HTMLElement} widget
+     * @param {object} entry
+     */
+    bindPng(widget, entry) {
+        const png = widget.querySelector('[data-action="png"]');
+        if (!png) {
             return;
-        })
-        .catch((error) => {
-            body.textContent = '';
-            return strings().then((str) => {
-                const box = el('div', 'alert alert-warning small mb-0', str.loadfailed);
-                if (error && error.message) {
-                    box.appendChild(el('div', 'text-muted', error.message));
-                }
-                body.appendChild(box);
-                return;
-            });
+        }
+        png.hidden = !(entry.payload && entry.payload.type === 'chart' && entry.charts.length);
+        png.onclick = () => {
+            const title = (widget.querySelector('h3') || {}).textContent || 'chart';
+            const a = document.createElement('a');
+            a.href = entry.charts[0].toBase64Image('image/png', 1);
+            a.download = title.trim() + '.png';
+            a.click();
+        };
+    }
+
+    /**
+     * Load widgets as they scroll into view.
+     */
+    observe() {
+        let pending = this.dataWidgets().filter((w) => !this.state.has(w.dataset.widgetid));
+        if (!('IntersectionObserver' in window)) {
+            pending.forEach((w) => this.load(w));
+            return;
+        }
+        // Widgets already on screen load straight away; the rest when scrolled near.
+        const margin = 200;
+        const onScreen = (w) => {
+            const r = w.getBoundingClientRect();
+            return r.bottom > -margin && r.top < window.innerHeight + margin && (r.width || r.height);
+        };
+        pending.filter(onScreen).forEach((w) => this.load(w));
+        pending = pending.filter((w) => !this.state.has(w.dataset.widgetid));
+        if (!this.observer) {
+            this.observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        this.observer.unobserve(entry.target);
+                        if (!this.state.has(entry.target.dataset.widgetid)) {
+                            this.load(entry.target);
+                        }
+                    }
+                });
+            }, {rootMargin: '200px'});
+        }
+        pending.forEach((w) => this.observer.observe(w));
+    }
+
+    /**
+     * Load every widget now (for exports) and wait for all of them.
+     *
+     * @returns {Promise<Map>}
+     */
+    loadAll() {
+        const promises = this.dataWidgets().map((w) => {
+            const entry = this.state.get(w.dataset.widgetid);
+            if (this.observer) {
+                this.observer.unobserve(w);
+            }
+            return entry ? entry.promise : this.load(w);
         });
-};
+        return Promise.all(promises).then(() => this.state);
+    }
+
+    /**
+     * Draw all widgets again, e.g. after the filters changed.
+     */
+    reload() {
+        this.dataWidgets().forEach((w) => {
+            this.destroy(w.dataset.widgetid);
+            const body = w.querySelector('.rd-body');
+            body.textContent = '';
+            const loading = el('div', 'rd-loading text-center text-muted py-4');
+            loading.appendChild(el('span', 'spinner-border spinner-border-sm'));
+            body.appendChild(loading);
+            const png = w.querySelector('[data-action="png"]');
+            if (png) {
+                png.hidden = true;
+            }
+        });
+        if (this.observer) {
+            this.observer.disconnect();
+            this.observer = null;
+        }
+        this.observe();
+    }
+
+    /**
+     * Apply the filter bar without reloading the page; keep the values in the URL and export links.
+     */
+    bindFilters() {
+        const form = this.root.querySelector('.rd-filters');
+        if (!form || !window.history || !window.URL) {
+            return;
+        }
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const filters = {};
+            FILTER_FIELDS.forEach((name) => {
+                const field = form.elements[name];
+                if (field && field.value && field.value !== '0') {
+                    filters[name] = field.value;
+                }
+            });
+            this.config.filters = filters;
+            const url = new URL(window.location.href);
+            const setParams = (target) => FILTER_FIELDS.forEach((name) => {
+                if (filters[name]) {
+                    target.searchParams.set(name, filters[name]);
+                } else {
+                    target.searchParams.delete(name);
+                }
+            });
+            setParams(url);
+            window.history.replaceState(null, '', url.toString());
+            this.root.querySelectorAll('a[data-action="csv"]').forEach((a) => {
+                const link = new URL(a.href, window.location.href);
+                setParams(link);
+                a.href = link.toString();
+            });
+            this.reload();
+        });
+    }
+
+    /**
+     * Header buttons: export, edit layout, add and edit widgets. Their modules load on first use.
+     */
+    bindActions() {
+        this.root.addEventListener('click', (e) => {
+            const button = e.target.closest('[data-action]');
+            if (!button || !this.root.contains(button)) {
+                return;
+            }
+            const action = button.dataset.action;
+            if (action.startsWith('export-')) {
+                e.preventDefault();
+                import('local_reportsdash/export')
+                    .then((m) => m.exportDashboard(this, action.substring(7)))
+                    .catch(Notification.exception);
+            } else if (action === 'editlayout') {
+                e.preventDefault();
+                import('local_reportsdash/editor').then((m) => m.toggle(this)).catch(Notification.exception);
+            } else if (action === 'addwidget' || action === 'editwidget') {
+                e.preventDefault();
+                const widget = button.closest('.rd-widget');
+                import('local_reportsdash/editor')
+                    .then((m) => m.openWidgetForm(this, widget ? parseInt(widget.dataset.widgetid, 10) : 0))
+                    .catch(Notification.exception);
+            }
+        });
+    }
+
+    /**
+     * Start.
+     */
+    start() {
+        this.observe();
+        this.bindFilters();
+        this.bindActions();
+        if (this.config.canedit && window.sessionStorage && window.sessionStorage.getItem(resumeKey(this.config.dashid))) {
+            window.sessionStorage.removeItem(resumeKey(this.config.dashid));
+            import('local_reportsdash/editor').then((m) => m.toggle(this)).catch(Notification.exception);
+        }
+    }
+}
 
 /**
  * Start a dashboard.
@@ -266,27 +308,9 @@ const loadWidget = (widget, config) => {
  */
 export const init = (uniqid) => {
     const root = document.getElementById(uniqid);
-    if (!root) {
+    if (!root || root.dataset.started) {
         return;
     }
-    let config = {};
-    try {
-        config = JSON.parse(root.dataset.config || '{}');
-    } catch (e) {
-        config = {};
-    }
-    const widgets = Array.from(root.querySelectorAll('.rd-widget')).filter((w) => w.dataset.type !== 'text');
-    if (!('IntersectionObserver' in window)) {
-        widgets.forEach((w) => loadWidget(w, config));
-        return;
-    }
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-                observer.unobserve(entry.target);
-                loadWidget(entry.target, config);
-            }
-        });
-    }, {rootMargin: '200px'});
-    widgets.forEach((w) => observer.observe(w));
+    root.dataset.started = '1';
+    new Dashboard(root).start();
 };
