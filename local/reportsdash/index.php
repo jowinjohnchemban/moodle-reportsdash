@@ -69,7 +69,11 @@ echo $OUTPUT->heading(get_string('dashboards', 'local_reportsdash'));
 
 if ($cancreate) {
     $newurl = new moodle_url('/local/reportsdash/edit_dashboard.php', $courseid ? ['courseid' => $courseid] : []);
-    echo $OUTPUT->single_button($newurl, get_string('newdashboard', 'local_reportsdash'), 'get');
+    echo html_writer::start_div('d-flex flex-wrap');
+    echo $OUTPUT->single_button($newurl, get_string('newdashboard', 'local_reportsdash'), 'get', ['class' => 'mr-2 me-2']);
+    echo $OUTPUT->single_button(new moodle_url('/local/reportsdash/import.php', $courseid ? ['courseid' => $courseid] : []),
+        get_string('newfromtemplate', 'local_reportsdash'), 'get');
+    echo html_writer::end_div();
 }
 
 if ($dashboards) {
@@ -82,6 +86,9 @@ if ($dashboards) {
         if (access::can_edit_dashboard($dash)) {
             $actions[] = $OUTPUT->action_icon(new moodle_url('/local/reportsdash/edit_dashboard.php',
                 ['id' => $dash->get('id')]), new pix_icon('t/edit', get_string('edit')));
+            $actions[] = $OUTPUT->action_icon(new moodle_url('/local/reportsdash/export_dashboard.php',
+                ['id' => $dash->get('id'), 'sesskey' => sesskey()]),
+                new pix_icon('t/download', get_string('exportjson', 'local_reportsdash')));
             $actions[] = $OUTPUT->action_icon(new moodle_url('/local/reportsdash/edit_dashboard.php',
                 ['id' => $dash->get('id'), 'action' => 'delete']), new pix_icon('t/delete', get_string('delete')));
         }

@@ -1,0 +1,118 @@
+{
+  "format": "local_reportsdash_dashboard",
+  "version": 1,
+  "template": {
+    "for": "any"
+  },
+  "dashboard": {
+    "name": "My learning",
+    "description": "<p>Your progress and grades in your courses.</p>",
+    "descriptionformat": 1,
+    "filters": {
+      "daterange": 1,
+      "course": 1
+    },
+    "settings": {}
+  },
+  "sources": [
+    {
+      "key": "my_courses",
+      "name": "",
+      "description": "",
+      "type": "builtin",
+      "config": {
+        "report": "my_courses"
+      },
+      "cachettl": 900
+    }
+  ],
+  "widgets": [
+    {
+      "type": "kpi",
+      "title": "Average progress",
+      "source": "my_courses",
+      "settings": {
+        "kpicolumn": "progress",
+        "kpiagg": "avg",
+        "kpiformat": "percent",
+        "kpidecimals": 0,
+        "kpicompare": 0
+      },
+      "position": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 3
+      }
+    },
+    {
+      "type": "kpi",
+      "title": "Courses",
+      "source": "my_courses",
+      "settings": {
+        "kpicolumn": "course",
+        "kpiagg": "count",
+        "kpiformat": "number",
+        "kpidecimals": 0,
+        "kpicompare": 0
+      },
+      "position": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 3
+      }
+    },
+    {
+      "type": "kpi",
+      "title": "Average grade",
+      "source": "my_courses",
+      "settings": {
+        "kpicolumn": "grade",
+        "kpiagg": "avg",
+        "kpiformat": "percent",
+        "kpidecimals": 1,
+        "kpicompare": 0
+      },
+      "position": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 3
+      }
+    },
+    {
+      "type": "chart",
+      "title": "Progress per course (%)",
+      "source": "my_courses",
+      "settings": {
+        "charttype": "hbar",
+        "showlegend": 0,
+        "dimension": "course",
+        "bucket": "none",
+        "series": "progress:max:Progress %",
+        "sort": "none",
+        "limit": 0,
+        "other": 0
+      },
+      "position": {
+        "x": 0,
+        "y": 3,
+        "w": 12,
+        "h": 5
+      }
+    },
+    {
+      "type": "table",
+      "title": "My courses",
+      "source": "my_courses",
+      "settings": {},
+      "position": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 5
+      }
+    }
+  ]
+}

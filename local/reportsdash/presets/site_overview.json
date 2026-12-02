@@ -1,0 +1,312 @@
+{
+  "format": "local_reportsdash_dashboard",
+  "version": 1,
+  "template": {
+    "for": "site"
+  },
+  "dashboard": {
+    "name": "Site overview",
+    "description": "<p>Activity, enrolments, completion and grades across the site.</p>",
+    "descriptionformat": 1,
+    "filters": {
+      "daterange": 1,
+      "course": 1
+    },
+    "settings": {}
+  },
+  "sources": [
+    {
+      "key": "course_activity",
+      "name": "",
+      "description": "",
+      "type": "builtin",
+      "config": {
+        "report": "course_activity"
+      },
+      "cachettl": 900
+    },
+    {
+      "key": "course_completion",
+      "name": "",
+      "description": "",
+      "type": "builtin",
+      "config": {
+        "report": "course_completion"
+      },
+      "cachettl": 900
+    },
+    {
+      "key": "courses_overview",
+      "name": "",
+      "description": "",
+      "type": "builtin",
+      "config": {
+        "report": "courses_overview"
+      },
+      "cachettl": 900
+    },
+    {
+      "key": "daily_activity",
+      "name": "",
+      "description": "",
+      "type": "builtin",
+      "config": {
+        "report": "daily_activity"
+      },
+      "cachettl": 900
+    },
+    {
+      "key": "enrolments",
+      "name": "",
+      "description": "",
+      "type": "builtin",
+      "config": {
+        "report": "enrolments"
+      },
+      "cachettl": 900
+    },
+    {
+      "key": "grade_distribution",
+      "name": "",
+      "description": "",
+      "type": "builtin",
+      "config": {
+        "report": "grade_distribution"
+      },
+      "cachettl": 900
+    },
+    {
+      "key": "new_users",
+      "name": "",
+      "description": "",
+      "type": "builtin",
+      "config": {
+        "report": "new_users"
+      },
+      "cachettl": 900
+    }
+  ],
+  "widgets": [
+    {
+      "type": "kpi",
+      "title": "Daily active users (average)",
+      "source": "daily_activity",
+      "settings": {
+        "kpicolumn": "active_users",
+        "kpiagg": "avg",
+        "kpiformat": "number",
+        "kpidecimals": 0,
+        "kpicompare": 1,
+        "dimension": "day",
+        "bucket": "day",
+        "series": "active_users:sum"
+      },
+      "position": {
+        "x": 0,
+        "y": 0,
+        "w": 3,
+        "h": 3
+      }
+    },
+    {
+      "type": "kpi",
+      "title": "Hours spent",
+      "source": "daily_activity",
+      "settings": {
+        "kpicolumn": "hours",
+        "kpiagg": "sum",
+        "kpiformat": "number",
+        "kpidecimals": 0,
+        "kpicompare": 1,
+        "dimension": "day",
+        "bucket": "day",
+        "series": "hours:sum",
+        "kpisuffix": "h"
+      },
+      "position": {
+        "x": 3,
+        "y": 0,
+        "w": 3,
+        "h": 3
+      }
+    },
+    {
+      "type": "kpi",
+      "title": "New enrolments",
+      "source": "enrolments",
+      "settings": {
+        "kpicolumn": "enrolments",
+        "kpiagg": "sum",
+        "kpiformat": "number",
+        "kpidecimals": 0,
+        "kpicompare": 1,
+        "dimension": "day",
+        "bucket": "week",
+        "series": "enrolments:sum"
+      },
+      "position": {
+        "x": 6,
+        "y": 0,
+        "w": 3,
+        "h": 3
+      }
+    },
+    {
+      "type": "kpi",
+      "title": "Courses",
+      "source": "courses_overview",
+      "settings": {
+        "kpicolumn": "course",
+        "kpiagg": "count",
+        "kpiformat": "number",
+        "kpidecimals": 0,
+        "kpicompare": 0
+      },
+      "position": {
+        "x": 9,
+        "y": 0,
+        "w": 3,
+        "h": 3
+      }
+    },
+    {
+      "type": "chart",
+      "title": "Active users per day",
+      "source": "daily_activity",
+      "settings": {
+        "charttype": "line",
+        "showlegend": 0,
+        "dimension": "day",
+        "bucket": "day",
+        "series": "active_users:sum:Active users",
+        "sort": "none",
+        "limit": 0,
+        "other": 0
+      },
+      "position": {
+        "x": 0,
+        "y": 3,
+        "w": 8,
+        "h": 5
+      }
+    },
+    {
+      "type": "chart",
+      "title": "Grade distribution",
+      "source": "grade_distribution",
+      "settings": {
+        "charttype": "bar",
+        "showlegend": 0,
+        "dimension": "grade_band",
+        "bucket": "none",
+        "series": "learners:sum:Learners",
+        "sort": "none",
+        "limit": 0,
+        "other": 0
+      },
+      "position": {
+        "x": 8,
+        "y": 3,
+        "w": 4,
+        "h": 5
+      }
+    },
+    {
+      "type": "chart",
+      "title": "Busiest courses (hours)",
+      "source": "course_activity",
+      "settings": {
+        "charttype": "hbar",
+        "showlegend": 0,
+        "dimension": "course",
+        "bucket": "none",
+        "series": "hours:sum:Hours",
+        "sort": "value_desc",
+        "limit": 10,
+        "other": 0
+      },
+      "position": {
+        "x": 0,
+        "y": 8,
+        "w": 6,
+        "h": 6
+      }
+    },
+    {
+      "type": "chart",
+      "title": "Completion rate (%)",
+      "source": "course_completion",
+      "settings": {
+        "charttype": "hbar",
+        "showlegend": 0,
+        "dimension": "course",
+        "bucket": "none",
+        "series": "completion_rate:max:Completion %",
+        "sort": "value_desc",
+        "limit": 10,
+        "other": 0
+      },
+      "position": {
+        "x": 6,
+        "y": 8,
+        "w": 6,
+        "h": 6
+      }
+    },
+    {
+      "type": "chart",
+      "title": "Enrolments per week by method",
+      "source": "enrolments",
+      "settings": {
+        "charttype": "stackedbar",
+        "showlegend": 1,
+        "dimension": "day",
+        "bucket": "week",
+        "series": "enrolments:sum",
+        "sort": "none",
+        "limit": 0,
+        "other": 0,
+        "splitby": "method"
+      },
+      "position": {
+        "x": 0,
+        "y": 14,
+        "w": 6,
+        "h": 5
+      }
+    },
+    {
+      "type": "chart",
+      "title": "New accounts per week",
+      "source": "new_users",
+      "settings": {
+        "charttype": "bar",
+        "showlegend": 0,
+        "dimension": "day",
+        "bucket": "week",
+        "series": "users:sum:New accounts",
+        "sort": "none",
+        "limit": 0,
+        "other": 0
+      },
+      "position": {
+        "x": 6,
+        "y": 14,
+        "w": 6,
+        "h": 5
+      }
+    },
+    {
+      "type": "table",
+      "title": "Courses",
+      "source": "courses_overview",
+      "settings": {},
+      "position": {
+        "x": 0,
+        "y": 19,
+        "w": 12,
+        "h": 6
+      }
+    }
+  ]
+}
