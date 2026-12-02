@@ -1,0 +1,192 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+/**
+ * English strings.
+ *
+ * @package    local_reportsdash
+ * @copyright  2026
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+defined('MOODLE_INTERNAL') || die();
+
+$string['addwidget'] = 'Add widget';
+$string['agg_avg'] = 'Average';
+$string['agg_count'] = 'Count';
+$string['agg_max'] = 'Maximum';
+$string['agg_min'] = 'Minimum';
+$string['agg_none'] = 'None (value as is)';
+$string['agg_sum'] = 'Sum';
+$string['aggregation'] = 'Aggregation';
+$string['apply'] = 'Apply';
+$string['audience'] = 'Who can view';
+$string['audience_all'] = 'Everyone who can see the page it is on';
+$string['audience_help'] = 'People who can edit dashboards, and people with "View all dashboards", always see it. For a course dashboard or a dashboard in a course block, "Everyone" means everyone in that course; roles are checked in that course.';
+$string['audience_none'] = 'Only dashboard editors';
+$string['audience_role'] = 'Users with these roles';
+$string['availablecolumns'] = 'Columns in this source';
+$string['bucket'] = 'Group dates by';
+$string['bucket_day'] = 'Day';
+$string['bucket_help'] = 'When the dimension is a date (a Unix timestamp column), group rows into days, weeks, months or years. Empty periods are shown as zero.';
+$string['bucket_month'] = 'Month';
+$string['bucket_none'] = 'Do not group';
+$string['bucket_week'] = 'Week';
+$string['bucket_year'] = 'Year';
+$string['cachedef_results'] = 'Report query results';
+$string['cachettl'] = 'Cache results for';
+$string['cachettl_help'] = 'How long results are reused before the query runs again. People only share cached results when the query and all its values are identical. 0 turns caching off.';
+$string['chart_area'] = 'Area';
+$string['chart_bar'] = 'Bar';
+$string['chart_barline'] = 'Bar and line';
+$string['chart_bubble'] = 'Bubble';
+$string['chart_doughnut'] = 'Doughnut';
+$string['chart_hbar'] = 'Horizontal bar';
+$string['chart_line'] = 'Line';
+$string['chart_pie'] = 'Pie';
+$string['chart_polararea'] = 'Polar area';
+$string['chart_radar'] = 'Radar';
+$string['chart_scatter'] = 'Scatter';
+$string['chart_stackedbar'] = 'Stacked bar';
+$string['chartoptions'] = 'Chart';
+$string['chartsummary'] = 'Chart: {$a}. A data table follows.';
+$string['charttype'] = 'Chart type';
+$string['confirmdeletedashboard'] = 'Delete the dashboard "{$a}" and all its widgets?';
+$string['confirmdeletesource'] = 'Delete the source "{$a}"?';
+$string['confirmdeletewidget'] = 'Delete the widget "{$a}"?';
+$string['dashboards'] = 'Dashboards';
+$string['datamapping'] = 'Data';
+$string['datatable'] = 'Chart data';
+$string['decimals'] = 'Decimal places';
+$string['dimension'] = 'Dimension (x axis / slices)';
+$string['dimension_help'] = 'The column whose values become the x-axis labels or pie slices. Leave empty for one point per row.';
+$string['editdashboard'] = 'Edit dashboard';
+$string['editsource'] = 'Edit source';
+$string['editwidget'] = 'Edit widget';
+$string['exportcsv'] = 'Download data (CSV)';
+$string['exportpng'] = 'Download chart image';
+$string['filter_course'] = 'Course';
+$string['filter_daterange'] = 'Date range';
+$string['format_duration'] = 'Duration (seconds)';
+$string['format_number'] = 'Number';
+$string['format_percent'] = 'Percentage';
+$string['globalfilters'] = 'Filters';
+$string['globalfilters_help'] = 'Filters shown above the dashboard. A widget responds to a filter only if its SQL uses the matching placeholder: %%FILTER_STARTTIME:column%%, %%FILTER_ENDTIME:column%% (or %%STARTTIME%% / %%ENDTIME%%) for dates, %%FILTER_COURSES:column%% for the course.';
+$string['groupother'] = 'Group the rest as "Other"';
+$string['height'] = 'Height (rows)';
+$string['invalidcoursefilter'] = 'You cannot view data for that course.';
+$string['invalidjson'] = 'Invalid JSON.';
+$string['invalidsource'] = 'Choose a data source you can use.';
+$string['kpicolumn'] = 'Value column';
+$string['kpicompare'] = 'Compare with the previous period';
+$string['kpicompare_help'] = 'When the dashboard has a date range, run the query again for the period of the same length just before it and show the change.';
+$string['kpiformat'] = 'Format';
+$string['kpioptions'] = 'Number tile';
+$string['limit'] = 'Show at most (0 = all)';
+$string['loadfailed'] = 'This widget could not be loaded.';
+$string['loading'] = 'Loading';
+$string['maxrows'] = 'Maximum rows';
+$string['maxrows_desc'] = 'The most rows read from any one query. Larger results are cut short and marked as such.';
+$string['newdashboard'] = 'New dashboard';
+$string['newsource'] = 'New SQL source';
+$string['nodashboards'] = 'There are no dashboards here yet.';
+$string['nodata'] = 'No data';
+$string['norows'] = 'The query returned no rows.';
+$string['nosources'] = 'There are no data sources yet.';
+$string['nosourcesavailable'] = 'There are no data sources you can use. Someone with permission to write SQL must create one first.';
+$string['nowidgets'] = 'This dashboard has no widgets yet.';
+$string['other'] = 'Other';
+$string['pluginname'] = 'Configurable reports and dashboards';
+$string['pluginsettings'] = 'Configurable reports and dashboards settings';
+$string['previousperiod'] = 'vs previous period';
+$string['privacy:metadata:audience'] = 'Who may view each dashboard.';
+$string['privacy:metadata:cache'] = 'Query results are cached for a short time.';
+$string['privacy:metadata:dash'] = 'Dashboards.';
+$string['privacy:metadata:dash:name'] = 'Name of the dashboard.';
+$string['privacy:metadata:ownerid'] = 'The user who created it.';
+$string['privacy:metadata:source'] = 'Data sources (reports).';
+$string['privacy:metadata:source:name'] = 'Name of the source.';
+$string['privacy:metadata:timemodified'] = 'When it was last changed.';
+$string['privacy:metadata:usermodified'] = 'The user who last changed it.';
+$string['privacy:metadata:widget'] = 'Widgets on dashboards.';
+$string['querytimelimit'] = 'Query time limit';
+$string['querytimelimit_desc'] = 'PHP time allowed for one report query. 0 keeps the server default. The database may have its own statement timeout.';
+$string['queryfailed'] ='The query failed. Check the SQL of this source.';
+$string['reportsdash:export'] = 'Download report and widget data';
+$string['reportsdash:managedashboards'] = 'Create and edit all dashboards';
+$string['reportsdash:manageowndashboards'] = 'Create dashboards and edit your own';
+$string['reportsdash:managesources'] = 'Create and edit non-SQL data sources';
+$string['reportsdash:managesql'] = 'Create and edit custom SQL sources';
+$string['reportsdash:view'] = 'View dashboards shared with you';
+$string['reportsdash:viewall'] = 'View all dashboards and sources';
+$string['rowcount'] = '{$a} rows';
+$string['series'] = 'Values';
+$string['series_help'] = 'One value per line, as column:aggregation:label. Aggregation is one of none, count, sum, avg, min, max. Examples:
+
+    enrolments:sum:Enrolments
+    userid:count
+
+Leave empty to plot every numeric column.';
+$string['shared'] = 'Others can use this source';
+$string['shared_help'] = 'If ticked, anyone who can edit a dashboard can add widgets that use this source. The SQL itself stays visible only to people who can write SQL.';
+$string['showlegend'] = 'Show legend';
+$string['size'] = 'Size';
+$string['sort'] = 'Sort';
+$string['sort_label_asc'] = 'By label, A to Z';
+$string['sort_label_desc'] = 'By label, Z to A';
+$string['sort_none'] = 'As returned';
+$string['sort_value_asc'] = 'By value, smallest first';
+$string['sort_value_desc'] = 'By value, largest first';
+$string['source'] = 'Data source';
+$string['sourceinuse'] = 'This source is used by {$a} widget(s). Remove those widgets first.';
+$string['sources'] = 'Data sources';
+$string['sourcetype_sql'] = 'SQL';
+$string['splitby'] = 'Split into series by';
+$string['splitby_help'] = 'A column whose distinct values each become a separate series, for example one line per course. Uses the first value line.';
+$string['sql'] = 'SQL query';
+$string['sql_help'] = 'One SELECT (or WITH) query. Write table names in braces, e.g. {user}, so the site prefix is added. Placeholders:
+
+* %%COURSEID%%, %%USERID%%, %%CATEGORYID%%, %%SITEID%%: the current course, viewer, category and site
+* %%STARTTIME%%, %%ENDTIME%%: the dashboard date range (0 and now if not set)
+* %%WWWROOT%%: the site address
+* %%FILTER_COURSES:c.id%%: adds "AND c.id = chosen course" when a course is chosen
+* %%FILTER_STARTTIME:l.timecreated%%, %%FILTER_ENDTIME:l.timecreated%%: add date conditions when a range is chosen
+* %%FILTER_NAME:column:LIKE%%: a free-text filter called NAME
+
+Values are always passed as query parameters, never pasted into the SQL.';
+$string['sqlbannedword'] = 'The SQL may not contain "{$a}".';
+$string['sqlcomments'] = 'Comments (--, /* */ or #) are not allowed.';
+$string['sqlempty'] = 'Enter a query.';
+$string['sqlmultiple'] = 'Only one statement is allowed (no ";").';
+$string['sqlnamedparam'] = 'Named parameters such as {$a} are not allowed; use placeholders like %%COURSEID%%.';
+$string['sqlnoprefix'] = 'Write table names in braces, e.g. {user}, not with the prefix.';
+$string['sqlnotselect'] = 'The query must start with SELECT or WITH.';
+$string['sqlquestionmark'] = 'Question marks are not allowed outside quoted text.';
+$string['sqlunterminated'] = 'A quote is not closed.';
+$string['sqlwarning'] = 'SQL runs with full access to the database. Anyone who can view a widget using this source sees whatever the query returns, so restrict rows with %%USERID%% or %%COURSEID%% where needed.';
+$string['suffix'] = 'Unit after the number';
+$string['title'] = 'Title';
+$string['truncated'] = 'Only the first {$a} rows are shown.';
+$string['truncatedshort'] = 'Based on the first rows only (limit reached).';
+$string['type'] = 'Type';
+$string['unknowncolumn'] = 'The source has no column "{$a}".';
+$string['widget_chart'] = 'Chart';
+$string['widget_kpi'] = 'Number tile';
+$string['widget_table'] = 'Table';
+$string['widget_text'] = 'Text';
+$string['widgets'] = 'Widgets';
+$string['widgettype'] = 'Widget type';
+$string['width'] = 'Width';
