@@ -95,6 +95,7 @@ if ($dash) {
         'name' => $dash->get('name'),
         'description_editor' => ['text' => (string)$dash->get('description'), 'format' => $dash->get('descriptionformat')],
         'visible' => $dash->get('visible'),
+        'theme' => $dash->get_theme(),
         'filters' => $dash->get_json('filters'),
         'audiencetype' => $audiencetype,
         'audienceroles' => $roles,
@@ -118,6 +119,9 @@ if ($form->is_cancelled()) {
         $filters[$f] = !empty($data->filters[$f]) ? 1 : 0;
     }
     $dash->set_json('filters', $filters);
+    $settings = $dash->get_json('settings');
+    $settings['theme'] = in_array($data->theme ?? '', dashboard::THEMES, true) ? $data->theme : 'light';
+    $dash->set_json('settings', $settings);
     $dash->save();
 
     // One audience row per dashboard.

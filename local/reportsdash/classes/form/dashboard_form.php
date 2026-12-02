@@ -79,6 +79,13 @@ class dashboard_form extends \moodleform {
         $mform->addGroup($filters, 'filters', get_string('globalfilters', 'local_reportsdash'), '&nbsp;', true);
         $mform->addHelpButton('filters', 'globalfilters', 'local_reportsdash');
 
+        $themes = [];
+        foreach (\local_reportsdash\persistent\dashboard::THEMES as $theme) {
+            $themes[$theme] = get_string('theme_' . $theme, 'local_reportsdash');
+        }
+        $mform->addElement('select', 'theme', get_string('theme', 'local_reportsdash'), $themes);
+        $mform->addHelpButton('theme', 'theme', 'local_reportsdash');
+
         $mform->addElement('header', 'audienceheader', get_string('audience', 'local_reportsdash'));
         $mform->addElement('select', 'audiencetype', get_string('audience', 'local_reportsdash'), [
             'none' => get_string('audience_none', 'local_reportsdash'),

@@ -185,6 +185,9 @@ class transfer {
         }
         $dash->set_json('filters', $filters);
         $settings = is_array($info['settings'] ?? null) ? array_filter($info['settings'], 'is_scalar') : [];
+        if (isset($settings['theme']) && !in_array($settings['theme'], dashboard::THEMES, true)) {
+            unset($settings['theme']);
+        }
         $dash->set_json('settings', $settings);
         $dash->create();
 

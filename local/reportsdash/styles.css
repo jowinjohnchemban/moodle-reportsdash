@@ -29,6 +29,121 @@
     color: var(--primary, #0f6cbf);
 }
 
+/*
+ * Dark and automatic looks. Colours are custom properties: .rd-theme-dark sets them, and
+ * .rd-theme-auto sets them only when the device asks for dark. Without them the fallbacks keep
+ * the site's own look. Chart colours follow the card surface (see chart/palette.js); the dark
+ * series steps are checked against --rd-card.
+ */
+.local-reportsdash.rd-theme-dark {
+    --rd-page: #0d1117;
+    --rd-card: #161b22;
+    --rd-card-head: #1c2330;
+    --rd-line: #30363d;
+    --rd-ink: #e6edf3;
+    --rd-muted: #9da7b3;
+    --rd-drill: #58a6ff;
+    --rd-up: #3fb950;
+    --rd-down: #f85149;
+    color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+    .local-reportsdash.rd-theme-auto {
+        --rd-page: #0d1117;
+        --rd-card: #161b22;
+        --rd-card-head: #1c2330;
+        --rd-line: #30363d;
+        --rd-ink: #e6edf3;
+        --rd-muted: #9da7b3;
+        --rd-drill: #58a6ff;
+        --rd-up: #3fb950;
+        --rd-down: #f85149;
+        color-scheme: dark;
+    }
+}
+
+.local-reportsdash.rd-themed {
+    background: var(--rd-page, transparent);
+    color: var(--rd-ink, inherit);
+    border-radius: .5rem;
+    padding: var(--rd-pad, 0);
+}
+
+.local-reportsdash.rd-theme-dark,
+.local-reportsdash.rd-theme-auto {
+    --rd-pad: 1rem;
+}
+
+@media (prefers-color-scheme: light) {
+    .local-reportsdash.rd-theme-auto {
+        --rd-pad: 0;
+    }
+}
+
+.local-reportsdash.rd-themed .card {
+    background: var(--rd-card, #fff);
+    border-color: var(--rd-line, rgba(0, 0, 0, .125));
+    color: var(--rd-ink, inherit);
+}
+
+.local-reportsdash.rd-themed .card-header {
+    background: var(--rd-card-head, rgba(0, 0, 0, .03));
+    border-color: var(--rd-line, rgba(0, 0, 0, .125));
+}
+
+.local-reportsdash.rd-themed .text-muted,
+.local-reportsdash.rd-themed .rd-description {
+    color: var(--rd-muted, #6a737b) !important;
+}
+
+.local-reportsdash.rd-themed .table {
+    color: var(--rd-ink, inherit);
+    --bs-table-color: var(--rd-ink, inherit);
+    --bs-table-bg: transparent;
+    --bs-table-striped-color: var(--rd-ink, inherit);
+}
+
+.local-reportsdash.rd-themed .table td,
+.local-reportsdash.rd-themed .table th {
+    border-color: var(--rd-line, #dee2e6);
+}
+
+.local-reportsdash.rd-theme-dark .table-striped tbody tr:nth-of-type(odd) {
+    background-color: rgba(255, 255, 255, .04);
+}
+
+.local-reportsdash.rd-themed .btn-link,
+.local-reportsdash.rd-themed .rd-text a {
+    color: var(--rd-drill, #0f6cbf);
+}
+
+.local-reportsdash.rd-themed .rd-pick {
+    color: inherit;
+}
+
+.local-reportsdash.rd-themed .rd-kpi-delta.up {
+    color: var(--rd-up, var(--success, #357a32));
+}
+
+.local-reportsdash.rd-themed .rd-kpi-delta.down {
+    color: var(--rd-down, var(--danger, #ca3120));
+}
+
+.local-reportsdash.rd-themed .form-control,
+.local-reportsdash.rd-themed .custom-select,
+.local-reportsdash.rd-themed .form-select {
+    background-color: var(--rd-card, #fff);
+    border-color: var(--rd-line, #8f959e);
+    color: var(--rd-ink, #1d2125);
+}
+
+@media (prefers-color-scheme: dark) {
+    .local-reportsdash.rd-theme-auto .table-striped tbody tr:nth-of-type(odd) {
+        background-color: rgba(255, 255, 255, .04);
+    }
+}
+
 /* Dashboard canvas: a 12-column grid. Rows are 60px; widgets span w columns and h rows. */
 .local-reportsdash .rd-grid {
     display: grid;
@@ -148,7 +263,7 @@
 .local-reportsdash .rd-table th {
     position: sticky;
     top: 0;
-    background: var(--white, #fff);
+    background: var(--rd-card, var(--white, #fff));
 }
 
 /* Narrow screens: one widget per row, keeping each widget's height. */

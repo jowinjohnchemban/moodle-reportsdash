@@ -35,6 +35,19 @@ class dashboard extends \core\persistent {
     /** @var string[] Global filters a dashboard can show. */
     const FILTERS = ['daterange', 'course'];
 
+    /** Looks: the site's theme, dark (a console on a wall screen), or as the device is set. */
+    const THEMES = ['light', 'dark', 'auto'];
+
+    /**
+     * Chosen look.
+     *
+     * @return string One of THEMES.
+     */
+    public function get_theme(): string {
+        $theme = (string)($this->get_json('settings')['theme'] ?? 'light');
+        return in_array($theme, self::THEMES, true) ? $theme : 'light';
+    }
+
     /**
      * Properties.
      *

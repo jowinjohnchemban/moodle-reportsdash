@@ -167,6 +167,7 @@ class dashboard implements \renderable, \templatable {
         return [
             'id' => $id,
             'uniqid' => \html_writer::random_id('rd'),
+            'themeclass' => $dash->get_theme() === 'light' ? '' : 'rd-themed rd-theme-' . $dash->get_theme(),
             'name' => format_string($dash->get('name'), true, ['context' => $context]),
             'description' => $dash->get('description') ? format_text($dash->get('description'),
                 $dash->get('descriptionformat'), ['context' => $context]) : '',
