@@ -24,6 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['activity'] = 'Activity';
 $string['addwidget'] = 'Add widget';
 $string['agg_avg'] = 'Average';
 $string['agg_count'] = 'Count';
@@ -140,6 +141,12 @@ $string['privacy:metadata:dash:name'] = 'Name of the dashboard.';
 $string['privacy:metadata:ownerid'] = 'The user who created it.';
 $string['privacy:metadata:source'] = 'Data sources (reports).';
 $string['privacy:metadata:source:name'] = 'Name of the source.';
+$string['privacy:metadata:stat'] = 'A daily summary of each user\'s activity per course, used by the activity reports.';
+$string['privacy:metadata:stat:courseid'] = 'The course';
+$string['privacy:metadata:stat:day'] = 'The day';
+$string['privacy:metadata:stat:events'] = 'Number of actions that day';
+$string['privacy:metadata:stat:timespent'] = 'Estimated time spent that day';
+$string['privacy:metadata:stat:userid'] = 'The user';
 $string['privacy:metadata:timemodified'] = 'When it was last changed.';
 $string['privacy:metadata:usermodified'] = 'The user who last changed it.';
 $string['privacy:metadata:widget'] = 'Widgets on dashboards.';
@@ -204,7 +211,14 @@ $string['sqlnotselect'] = 'The query must start with SELECT or WITH.';
 $string['sqlquestionmark'] = 'Question marks are not allowed outside quoted text.';
 $string['sqlunterminated'] = 'A quote is not closed.';
 $string['sqlwarning'] = 'SQL runs with full access to the database. Anyone who can view a widget using this source sees whatever the query returns, so restrict rows with %%USERID%% or %%COURSEID%% where needed.';
+$string['statsbackfill'] = 'Days to summarise on the first run';
+$string['statsbackfill_desc'] = 'How far back the first run of the task reads the log. Later runs continue from the last day done.';
+$string['statsheading'] = 'Activity summary';
+$string['statsheading_desc'] = 'The built-in activity reports (active users, course activity, time spent) read a daily summary of the standard log. The "Summarise activity" task builds it each night.';
+$string['statssessiontimeout'] = 'Session timeout for time spent';
+$string['statssessiontimeout_desc'] = 'Two actions of a user less than this apart count as time spent. A longer gap starts a new visit. Changing this affects only days summarised afterwards.';
 $string['suffix'] = 'Unit after the number';
+$string['task:buildstats'] = 'Summarise activity for reports';
 $string['title'] = 'Title';
 $string['truncated'] = 'Only the first {$a} rows are shown.';
 $string['truncatedshort'] = 'Based on the first rows only (limit reached).';

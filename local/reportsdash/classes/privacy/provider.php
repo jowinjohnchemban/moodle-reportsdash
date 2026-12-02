@@ -27,6 +27,9 @@ use core_privacy\local\request\writer;
  * Privacy provider. Dashboards and sources are site content; for a user we record only who
  * owns or last changed them. On deletion we clear those ids and keep the content.
  *
+ * The daily activity summary is personal data, stored per course: it is exported in the course's
+ * context (the system context for site-level activity) and deleted with the user.
+ *
  * @package    local_reportsdash
  * @copyright  2026
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -64,6 +67,13 @@ class provider implements
                 'timemodified' => 'privacy:metadata:timemodified',
             ], 'privacy:metadata:' . $key);
         }
+        $collection->add_database_table('local_reportsdash_stat_daily', [
+            'day' => 'privacy:metadata:stat:day',
+            'courseid' => 'privacy:metadata:stat:courseid',
+            'userid' => 'privacy:metadata:stat:userid',
+            'events' => 'privacy:metadata:stat:events',
+            'timespent' => 'privacy:metadata:stat:timespent',
+        ], 'privacy:metadata:stat');
         $collection->add_subsystem_link('core_cache', [], 'privacy:metadata:cache');
         return $collection;
     }
@@ -83,6 +93,14 @@ class provider implements
         $list->add_from_sql("SELECT d.contextid FROM {local_reportsdash_dash} d
                                JOIN {local_reportsdash_widget} w ON w.dashid = d.id
                               WHERE w.usermodified = :m", ['m' => $userid]);
+        $list->add_from_sql("SELECT ctx.id FROM {context} ctx
+                               JOIN {local_reportsdash_stat_daily} s ON s.courseid = ctx.instanceid AND ctx.contextlevel = :lvl
+                              WHERE s.userid = :u AND s.courseid <> :site",
+            ['lvl' => CONTEXT_COURSE, 'u' => $userid, 'site' => SITEID]);
+        $list->add_from_sql("SELECT ctx.id FROM {context} ctx
+                              WHERE ctx.contextlevel = :lvl AND EXISTS (SELECT 1 FROM {local_reportsdash_stat_daily} s
+                                    WHERE s.userid = :u AND (s.courseid = 0 OR s.courseid = :site))",
+            ['lvl' => CONTEXT_SYSTEM, 'u' => $userid, 'site' => SITEID]);
         return $list;
     }
 
@@ -99,6 +117,26 @@ class provider implements
         }
         $userlist->add_from_sql('usermodified', "SELECT w.usermodified FROM {local_reportsdash_widget} w
                 JOIN {local_reportsdash_dash} d ON d.id = w.dashid WHERE d.contextid = :c", ['c' => $ctx]);
+        [$where, $params] = self::stat_where($userlist->get_context());
+        if ($where) {
+            $userlist->add_from_sql('userid', "SELECT userid FROM {local_reportsdash_stat_daily} WHERE {$where}", $params);
+        }
+    }
+
+    /**
+     * Summary rows that belong to a context: a course's rows, or site-level rows for the system context.
+     *
+     * @param \context $context
+     * @return array [string $where, array $params]; empty where for other contexts.
+     */
+    protected static function stat_where(\context $context): array {
+        if ($context->contextlevel == CONTEXT_COURSE && $context->instanceid != SITEID) {
+            return ['courseid = :statcourse', ['statcourse' => $context->instanceid]];
+        }
+        if ($context->contextlevel == CONTEXT_SYSTEM) {
+            return ['(courseid = 0 OR courseid = :statsite)', ['statsite' => SITEID]];
+        }
+        return ['', []];
     }
 
     /**
@@ -127,6 +165,24 @@ class provider implements
                 writer::with_context($context)->export_data([get_string('pluginname', 'local_reportsdash'),
                     get_string($key, 'local_reportsdash')], (object)['items' => $data]);
             }
+            [$where, $params] = self::stat_where($context);
+            if (!$where) {
+                continue;
+            }
+            $rows = $DB->get_records_select('local_reportsdash_stat_daily', "userid = :statuser AND {$where}",
+                $params + ['statuser' => $userid], 'day, courseid', 'id, day, events, timespent');
+            if ($rows) {
+                $data = [];
+                foreach ($rows as $r) {
+                    $data[] = [
+                        'day' => \core_privacy\local\request\transform::date($r->day),
+                        'events' => (int)$r->events,
+                        'timespent' => format_time((int)$r->timespent),
+                    ];
+                }
+                writer::with_context($context)->export_data([get_string('pluginname', 'local_reportsdash'),
+                    get_string('activity', 'local_reportsdash')], (object)['days' => $data]);
+            }
         }
     }
 
@@ -147,6 +203,10 @@ class provider implements
             $DB->set_field_select('local_reportsdash_widget', 'usermodified', 0, "dashid $in", $params);
             $DB->set_field_select('local_reportsdash_audience', 'usermodified', 0, "dashid $in", $params);
         }
+        [$where, $params] = self::stat_where($context);
+        if ($where) {
+            $DB->delete_records_select('local_reportsdash_stat_daily', $where, $params);
+        }
     }
 
     /**
@@ -155,7 +215,16 @@ class provider implements
      * @param approved_contextlist $contextlist
      */
     public static function delete_data_for_user(approved_contextlist $contextlist) {
-        self::clear_users([$contextlist->get_user()->id]);
+        global $DB;
+        $userid = $contextlist->get_user()->id;
+        self::clear_users([$userid]);
+        foreach ($contextlist->get_contexts() as $context) {
+            [$where, $params] = self::stat_where($context);
+            if ($where) {
+                $DB->delete_records_select('local_reportsdash_stat_daily', "userid = :statuser AND {$where}",
+                    $params + ['statuser' => $userid]);
+            }
+        }
     }
 
     /**
@@ -164,7 +233,14 @@ class provider implements
      * @param approved_userlist $userlist
      */
     public static function delete_data_for_users(approved_userlist $userlist) {
-        self::clear_users($userlist->get_userids());
+        global $DB;
+        $userids = $userlist->get_userids();
+        self::clear_users($userids);
+        [$where, $params] = self::stat_where($userlist->get_context());
+        if ($where && $userids) {
+            [$in, $inparams] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED, 'statu');
+            $DB->delete_records_select('local_reportsdash_stat_daily', "userid {$in} AND {$where}", $params + $inparams);
+        }
     }
 
     /**
