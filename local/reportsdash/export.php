@@ -17,7 +17,8 @@
 /**
  * Download the rows behind a source or a widget, through Moodle's dataformat plugins.
  *
- * Filters are passed as f_<name> (f_starttime, f_endtime, f_courses, f_<custom>).
+ * Filters are passed as f_<name> (f_starttime, f_endtime, f_courses, f_<custom>), or with the dashboard's
+ * filter bar names (startdate, enddate as Y-m-d, filtercourse).
  *
  * @package    local_reportsdash
  * @copyright  2026
@@ -69,6 +70,14 @@ foreach ($_GET as $name => $value) {
         $raw[substr($name, 2)] = clean_param($value, PARAM_TEXT);
     }
 }
+// The dashboard's filter bar names, as on view.php.
+foreach (['startdate', 'enddate', 'filtercourse'] as $name) {
+    $value = optional_param($name, '', PARAM_RAW_TRIMMED);
+    if ($value !== '' && $value !== '0') {
+        $raw[$name] = $value;
+    }
+}
+$raw = runner::normalise_filters($raw);
 
 $impl = source_impl::create($record);
 $filters = runner::clean_filters($raw, $impl);
