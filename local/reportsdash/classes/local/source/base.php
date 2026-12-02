@@ -20,7 +20,7 @@ use local_reportsdash\local\dataset;
 use local_reportsdash\persistent\source as source_record;
 
 /**
- * Base class for source types. Report builder reports and built-in metrics are added in later phases.
+ * Base class for source types: custom SQL and Report builder reports. Built-in metrics come in Phase 3.
  *
  * @package    local_reportsdash
  * @copyright  2026
@@ -50,6 +50,8 @@ abstract class base {
         switch ($record->get('type')) {
             case source_record::TYPE_SQL:
                 return new sql($record);
+            case source_record::TYPE_REPORTBUILDER:
+                return new reportbuilder($record);
         }
         throw new \coding_exception('Unknown source type: ' . $record->get('type'));
     }

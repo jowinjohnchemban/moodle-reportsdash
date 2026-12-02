@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Create, edit or delete an SQL source.
+ * Create, edit or delete a source: custom SQL, or a Report builder custom report.
  *
  * @package    local_reportsdash
  * @copyright  2026
@@ -24,8 +24,10 @@
 
 require_once(__DIR__ . '/../../config.php');
 
+use local_reportsdash\form\reportbuilder_source_form;
 use local_reportsdash\form\source_form;
 use local_reportsdash\local\access;
+use local_reportsdash\local\source\reportbuilder;
 use local_reportsdash\persistent\source;
 use local_reportsdash\persistent\widget;
 
@@ -34,18 +36,30 @@ $action = optional_param('action', '', PARAM_ALPHA);
 
 require_login();
 $context = context_system::instance();
-$url = new moodle_url('/local/reportsdash/edit_source.php', $id ? ['id' => $id] : []);
+$record = $id ? new source($id) : null;
+$type = $record ? $record->get('type') : optional_param('type', source::TYPE_SQL, PARAM_ALPHA);
+if (!in_array($type, source::TYPES, true)) {
+    throw new moodle_exception('invalidparameter', 'debug');
+}
+$url = new moodle_url('/local/reportsdash/edit_source.php', $id ? ['id' => $id] : ['type' => $type]);
 $PAGE->set_url($url);
 $PAGE->set_context($context);
 $PAGE->set_pagelayout('admin');
 $indexurl = new moodle_url('/local/reportsdash/index.php');
 
-$record = $id ? new source($id) : null;
-if (!access::can_manage_source($record)) {
-    require_capability('local/reportsdash:managesql', $context);
+if (!access::can_manage_source($record ?: new source(0, (object)['type' => $type]))) {
+    require_capability($type === source::TYPE_SQL ? 'local/reportsdash:managesql' : 'local/reportsdash:managesources',
+        $context);
+}
+if ($type === source::TYPE_REPORTBUILDER && !reportbuilder::available()) {
+    throw new moodle_exception('reportbuilderdisabled', 'local_reportsdash');
 }
 
-$title = $record ? get_string('editsource', 'local_reportsdash') : get_string('newsource', 'local_reportsdash');
+if ($record) {
+    $title = get_string('editsource', 'local_reportsdash');
+} else {
+    $title = get_string($type === source::TYPE_SQL ? 'newsource' : 'newrbsource', 'local_reportsdash');
+}
 $PAGE->set_title($title);
 $PAGE->set_heading(get_string('pluginname', 'local_reportsdash'));
 
@@ -70,13 +84,18 @@ if ($record && $action === 'delete') {
     die();
 }
 
-$form = new source_form($url);
+if ($type === source::TYPE_REPORTBUILDER) {
+    $form = new reportbuilder_source_form($url, ['current' => $record ? $record->get_reportid() : 0]);
+} else {
+    $form = new source_form($url);
+}
 if ($record) {
     $form->set_data([
         'id' => $record->get('id'),
         'name' => $record->get('name'),
         'description' => $record->get('description'),
         'sql' => $record->get_sql(),
+        'reportid' => $record->get_reportid(),
         'shared' => $record->get('shared'),
         'cachettl' => $record->get('cachettl'),
     ]);
@@ -85,12 +104,16 @@ if ($record) {
 if ($form->is_cancelled()) {
     redirect($indexurl);
 } else if ($data = $form->get_data()) {
-    $record = $record ?: new source(0, (object)['ownerid' => $USER->id, 'type' => source::TYPE_SQL]);
+    $record = $record ?: new source(0, (object)['ownerid' => $USER->id, 'type' => $type]);
     $record->set('name', $data->name);
     $record->set('description', $data->description);
     $record->set('shared', !empty($data->shared));
     $record->set('cachettl', (int)$data->cachettl);
-    $record->set_json('config', ['sql' => (string)$data->sql]);
+    if ($type === source::TYPE_REPORTBUILDER) {
+        $record->set_json('config', ['reportid' => (int)$data->reportid]);
+    } else {
+        $record->set_json('config', ['sql' => (string)$data->sql]);
+    }
     $record->save();
     redirect(new moodle_url('/local/reportsdash/source.php', ['id' => $record->get('id')]),
         get_string('changessaved'), null, \core\output\notification::NOTIFY_SUCCESS);

@@ -19,7 +19,7 @@ namespace local_reportsdash\persistent;
 use local_reportsdash\local\sql\validator;
 
 /**
- * A data source ("report"). Phase 1 supports custom SQL only.
+ * A data source ("report"): custom SQL, or a custom report made with Moodle's Report builder.
  *
  * @package    local_reportsdash
  * @copyright  2026
@@ -34,6 +34,12 @@ class source extends \core\persistent {
     /** Custom SQL source. */
     const TYPE_SQL = 'sql';
 
+    /** Report builder custom report: config {"reportid": int}. */
+    const TYPE_REPORTBUILDER = 'reportbuilder';
+
+    /** All types. */
+    const TYPES = [self::TYPE_SQL, self::TYPE_REPORTBUILDER];
+
     /**
      * Properties.
      *
@@ -43,7 +49,7 @@ class source extends \core\persistent {
         return [
             'name' => ['type' => PARAM_TEXT],
             'description' => ['type' => PARAM_RAW, 'null' => NULL_ALLOWED, 'default' => null],
-            'type' => ['type' => PARAM_ALPHA, 'default' => self::TYPE_SQL, 'choices' => [self::TYPE_SQL]],
+            'type' => ['type' => PARAM_ALPHA, 'default' => self::TYPE_SQL, 'choices' => self::TYPES],
             'config' => ['type' => PARAM_RAW, 'null' => NULL_ALLOWED, 'default' => null],
             'contextid' => ['type' => PARAM_INT, 'default' => function() {
                 return \context_system::instance()->id;
@@ -72,6 +78,12 @@ class source extends \core\persistent {
                 return new \lang_string($errors[0]['key'], 'local_reportsdash', $errors[0]['a']);
             }
         }
+        if ($this->raw_get('type') === self::TYPE_REPORTBUILDER) {
+            $config = json_decode((string)$value, true) ?: [];
+            if (empty($config['reportid']) || (int)$config['reportid'] <= 0) {
+                return new \lang_string('reportmissing', 'local_reportsdash');
+            }
+        }
         return true;
     }
 
@@ -83,5 +95,15 @@ class source extends \core\persistent {
     public function get_sql(): string {
         $config = $this->get_json('config');
         return isset($config['sql']) ? (string)$config['sql'] : '';
+    }
+
+    /**
+     * Report id of a Report builder source.
+     *
+     * @return int
+     */
+    public function get_reportid(): int {
+        $config = $this->get_json('config');
+        return (int)($config['reportid'] ?? 0);
     }
 }

@@ -44,21 +44,23 @@ class dataset {
     public $truncated = false;
 
     /**
-     * Build from rows; column types are inferred.
+     * Build from rows; column types are inferred unless given.
      *
      * @param array $rows Associative arrays or objects.
      * @param bool $truncated
+     * @param array $types Column name => known type (TYPE_*); other columns are inferred.
      * @return dataset
      */
-    public static function from_rows(array $rows, bool $truncated = false): dataset {
+    public static function from_rows(array $rows, bool $truncated = false, array $types = []): dataset {
         $ds = new self();
         $ds->truncated = $truncated;
         foreach ($rows as $row) {
             $ds->rows[] = (array)$row;
         }
-        $names = $ds->rows ? array_keys($ds->rows[0]) : [];
+        $names = $ds->rows ? array_keys($ds->rows[0]) : array_keys($types);
         foreach ($names as $name) {
-            $ds->columns[] = ['name' => (string)$name, 'type' => self::infer_type((string)$name, array_column($ds->rows, $name))];
+            $type = $types[$name] ?? self::infer_type((string)$name, array_column($ds->rows, $name));
+            $ds->columns[] = ['name' => (string)$name, 'type' => $type];
         }
         return $ds;
     }
