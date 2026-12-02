@@ -79,13 +79,15 @@ if ($dash && $action === 'delete') {
     die();
 }
 
-$form = new dashboard_form($url);
+$form = new dashboard_form($url, ['courseid' => $courseid]);
 if ($dash) {
     $audiencetype = 'none';
     $roles = [];
+    $cohorts = [];
     foreach (audience::get_records(['dashid' => $dash->get('id')]) as $aud) {
         $audiencetype = $aud->get('type');
         $roles = $aud->get_json('config')['roleids'] ?? [];
+        $cohorts = $aud->get_json('config')['cohortids'] ?? [];
     }
     $form->set_data([
         'id' => $dash->get('id'),
@@ -96,6 +98,7 @@ if ($dash) {
         'filters' => $dash->get_json('filters'),
         'audiencetype' => $audiencetype,
         'audienceroles' => $roles,
+        'audiencecohorts' => $cohorts,
     ]);
 } else {
     $form->set_data(['courseid' => $courseid, 'filters' => ['daterange' => 1, 'course' => $courseid ? 0 : 1]]);
@@ -117,13 +120,17 @@ if ($form->is_cancelled()) {
     $dash->set_json('filters', $filters);
     $dash->save();
 
-    // One audience row per dashboard in Phase 1.
+    // One audience row per dashboard.
     $DB->delete_records(audience::TABLE, ['dashid' => $dash->get('id')]);
     if ($data->audiencetype === audience::TYPE_ALL) {
         (new audience(0, (object)['dashid' => $dash->get('id'), 'type' => audience::TYPE_ALL]))->create();
     } else if ($data->audiencetype === audience::TYPE_ROLE && !empty($data->audienceroles)) {
         $aud = new audience(0, (object)['dashid' => $dash->get('id'), 'type' => audience::TYPE_ROLE]);
         $aud->set_json('config', ['roleids' => array_map('intval', array_values($data->audienceroles))]);
+        $aud->create();
+    } else if ($data->audiencetype === audience::TYPE_COHORT && !empty($data->audiencecohorts)) {
+        $aud = new audience(0, (object)['dashid' => $dash->get('id'), 'type' => audience::TYPE_COHORT]);
+        $aud->set_json('config', ['cohortids' => array_map('intval', array_values($data->audiencecohorts))]);
         $aud->create();
     }
     $transaction->allow_commit();

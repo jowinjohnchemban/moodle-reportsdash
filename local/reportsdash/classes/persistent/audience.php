@@ -38,6 +38,12 @@ class audience extends \core\persistent {
     /** Users holding one of config.roleids in the context where the dashboard is shown. */
     const TYPE_ROLE = 'role';
 
+    /** Members of one of config.cohortids. */
+    const TYPE_COHORT = 'cohort';
+
+    /** All types. */
+    const TYPES = [self::TYPE_ALL, self::TYPE_ROLE, self::TYPE_COHORT];
+
     /**
      * Properties.
      *
@@ -46,7 +52,7 @@ class audience extends \core\persistent {
     protected static function define_properties() {
         return [
             'dashid' => ['type' => PARAM_INT],
-            'type' => ['type' => PARAM_ALPHA, 'choices' => [self::TYPE_ALL, self::TYPE_ROLE]],
+            'type' => ['type' => PARAM_ALPHA, 'choices' => self::TYPES],
             'config' => ['type' => PARAM_RAW, 'null' => NULL_ALLOWED, 'default' => null],
         ];
     }

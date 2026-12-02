@@ -33,6 +33,24 @@ require_once($CFG->libdir . '/formslib.php');
 class dashboard_form extends \moodleform {
 
     /**
+     * Cohorts the user may choose: those visible in the dashboard's context and above.
+     *
+     * @return array id => name
+     */
+    protected function cohort_options(): array {
+        global $DB;
+        $courseid = (int)($this->_customdata['courseid'] ?? 0);
+        $context = $courseid ? \context_course::instance($courseid) : \context_system::instance();
+        $contextids = array_merge([$context->id], $context->get_parent_context_ids());
+        [$insql, $params] = $DB->get_in_or_equal($contextids, SQL_PARAMS_NAMED);
+        $options = [];
+        foreach ($DB->get_records_select('cohort', "contextid {$insql}", $params, 'name', 'id, name, contextid') as $c) {
+            $options[$c->id] = format_string($c->name, true, ['context' => \context::instance_by_id($c->contextid)]);
+        }
+        return $options;
+    }
+
+    /**
      * Definition.
      */
     protected function definition() {
@@ -66,6 +84,7 @@ class dashboard_form extends \moodleform {
             'none' => get_string('audience_none', 'local_reportsdash'),
             'all' => get_string('audience_all', 'local_reportsdash'),
             'role' => get_string('audience_role', 'local_reportsdash'),
+            'cohort' => get_string('audience_cohort', 'local_reportsdash'),
         ]);
         $mform->addHelpButton('audiencetype', 'audience', 'local_reportsdash');
 
@@ -75,6 +94,10 @@ class dashboard_form extends \moodleform {
         }
         $mform->addElement('autocomplete', 'audienceroles', get_string('roles'), $roles, ['multiple' => true]);
         $mform->hideIf('audienceroles', 'audiencetype', 'neq', 'role');
+
+        $mform->addElement('autocomplete', 'audiencecohorts', get_string('cohorts', 'cohort'), $this->cohort_options(),
+            ['multiple' => true]);
+        $mform->hideIf('audiencecohorts', 'audiencetype', 'neq', 'cohort');
 
         $this->add_action_buttons(true, get_string('savechanges'));
     }

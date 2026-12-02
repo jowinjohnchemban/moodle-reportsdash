@@ -95,8 +95,29 @@ class access {
                     }
                 }
             }
+            if ($aud->get('type') === audience::TYPE_COHORT && self::in_cohorts($userid,
+                    array_map('intval', $aud->get_json('config')['cohortids'] ?? []))) {
+                return true;
+            }
         }
         return false;
+    }
+
+    /**
+     * Is the user a member of any of these cohorts?
+     *
+     * @param int $userid
+     * @param int[] $cohortids
+     * @return bool
+     */
+    protected static function in_cohorts(int $userid, array $cohortids): bool {
+        global $DB;
+        if (!$cohortids) {
+            return false;
+        }
+        [$insql, $params] = $DB->get_in_or_equal($cohortids, SQL_PARAMS_NAMED);
+        $params['userid'] = $userid;
+        return $DB->record_exists_select('cohort_members', "userid = :userid AND cohortid {$insql}", $params);
     }
 
     /**
