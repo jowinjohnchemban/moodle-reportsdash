@@ -81,7 +81,7 @@ Pre-built reports that list users (time spent, learner progress) show everyone i
 
 - PHPUnit: `vendor/bin/phpunit --testsuite local_reportsdash_testsuite`
 - Behat: `vendor/bin/behat --tags=@local_reportsdash`
-- JavaScript: edit `amd/src`, then run `npx grunt amd` inside a Moodle checkout. Without one, run `cd tools && npm install && cd .. && node tools/build-amd.js local/reportsdash local_reportsdash`.
+- JavaScript: edit `amd/src`, then run `pnpx grunt amd` inside a Moodle checkout. Without one, run `cd tools && pnpm install && cd .. && node tools/build-amd.js local/reportsdash local_reportsdash`.
 - Chart.js 4.6.2 is vendored as `local_reportsdash/vendor/chart-lazy` and declared in `thirdpartylibs.xml`. It is not core's copy, because Moodle 4.1 and 5.x ship different major versions.
 - gridstack.js 14.1.1 is vendored as `local_reportsdash/vendor/gridstack-lazy`, loaded only in edit mode. Its CSS is at the end of `styles.css`.
 - The editor and export modules load on first use through dynamic `import()`, which grunt turns into `require()`; `tools/build-amd.js` does the same with a small Babel plugin.

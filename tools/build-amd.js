@@ -24,8 +24,8 @@ const files = [];
 (async () => { for (const file of files) {
   const rel = path.relative(src, file).split(path.sep).join('/').replace(/\.js$/, '');
   const out = babel.transformFileSync(file, {babelrc: false, configFile: false,
-    presets: [['@babel/preset-env', {targets: '> 0.25%, last 2 versions, not dead', modules: false}]],
-    plugins: [dynamicImportAmd, '@babel/plugin-transform-modules-amd'], sourceMaps: false});
+    presets: [[require.resolve('@babel/preset-env'), {targets: '> 0.25%, last 2 versions, not dead', modules: false}]],
+    plugins: [dynamicImportAmd, require.resolve('@babel/plugin-transform-modules-amd')], sourceMaps: false});
   const named = out.code.replace('define(',`define("${component}/${rel}", `);
   const min = await minify(named, {compress: true, mangle: true, format: {comments: false}});
   const dest = path.join(dir, 'amd', 'build', rel + '.min.js');
