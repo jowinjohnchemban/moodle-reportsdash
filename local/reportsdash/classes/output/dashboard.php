@@ -216,6 +216,8 @@ class dashboard implements \renderable, \templatable {
             'canedit' => $canedit && $this->showheader,
             'caneditlayout' => $canedit && $this->showheader && !$this->onlywidget,
             'canexportdash' => $canexportdash,
+            'scheduleurl' => $canexportdash && $canedit
+                ? (new \moodle_url('/local/reportsdash/schedules.php', ['dashid' => $id]))->out(false) : '',
             'editurl' => (new \moodle_url('/local/reportsdash/edit_dashboard.php', ['id' => $id]))->out(false),
             'addwidgeturl' => (new \moodle_url('/local/reportsdash/edit_widget.php', ['dashid' => $id]))->out(false),
             'hasfilters' => ($hasdaterange || $hascourse) && $this->showheader,

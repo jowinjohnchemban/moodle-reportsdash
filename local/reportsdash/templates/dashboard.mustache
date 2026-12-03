@@ -24,7 +24,7 @@
     Example context (json):
     {
         "id": 1, "uniqid": "rd123", "name": "Site overview", "description": "", "showheader": true,
-        "canedit": true, "caneditlayout": true, "canexportdash": true, "editurl": "#", "addwidgeturl": "#",
+        "canedit": true, "caneditlayout": true, "canexportdash": true, "scheduleurl": "#", "editurl": "#", "addwidgeturl": "#",
         "hasfilters": true, "filteraction": "#",
         "hiddenparams": [{"name": "id", "value": 1}], "hasdaterange": true, "iscustom": true, "periodlabel": "",
         "periods": [{"value": "30d", "label": "Last 30 days", "selected": false},
@@ -43,11 +43,19 @@
         </div>
         <div class="rd-actions d-flex flex-wrap align-items-center">
             {{#canexportdash}}
-            <div class="btn-group mr-2 me-2 mb-1" role="group" aria-label="{{#str}}exportdashboard, local_reportsdash{{/str}}">
-                <button type="button" class="btn btn-secondary btn-sm" data-action="export-png" title="{{#str}}exportimage_help, local_reportsdash{{/str}}">{{#str}}exportimage, local_reportsdash{{/str}}</button>
-                <button type="button" class="btn btn-secondary btn-sm" data-action="export-pdf" title="{{#str}}exportpdf_help, local_reportsdash{{/str}}">{{#str}}exportpdf, local_reportsdash{{/str}}</button>
-                <button type="button" class="btn btn-secondary btn-sm" data-action="export-html" title="{{#str}}exporthtml_help, local_reportsdash{{/str}}">{{#str}}exporthtml, local_reportsdash{{/str}}</button>
-                <button type="button" class="btn btn-secondary btn-sm" data-action="export-print">{{#str}}print, local_reportsdash{{/str}}</button>
+            <div class="dropdown rd-download mr-2 me-2 mb-1">
+                <button type="button" class="btn btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown"
+                        aria-haspopup="true" aria-expanded="false">{{#pix}}t/download, core{{/pix}} {{#str}}download, local_reportsdash{{/str}}</button>
+                <div class="dropdown-menu dropdown-menu-right dropdown-menu-end" aria-label="{{#str}}exportdashboard, local_reportsdash{{/str}}">
+                    <button type="button" class="dropdown-item" data-action="export-png">{{#str}}exportimage, local_reportsdash{{/str}}<small class="d-block text-muted">{{#str}}exportimage_help, local_reportsdash{{/str}}</small></button>
+                    <button type="button" class="dropdown-item" data-action="export-pdf">{{#str}}exportpdf, local_reportsdash{{/str}}<small class="d-block text-muted">{{#str}}exportpdf_help, local_reportsdash{{/str}}</small></button>
+                    <button type="button" class="dropdown-item" data-action="export-html">{{#str}}exporthtml, local_reportsdash{{/str}}<small class="d-block text-muted">{{#str}}exporthtml_help, local_reportsdash{{/str}}</small></button>
+                    <button type="button" class="dropdown-item" data-action="export-print">{{#str}}print, local_reportsdash{{/str}}</button>
+                    {{#scheduleurl}}
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="{{scheduleurl}}">{{#str}}emailschedule, local_reportsdash{{/str}}<small class="d-block text-muted">{{#str}}emailschedule_help, local_reportsdash{{/str}}</small></a>
+                    {{/scheduleurl}}
+                </div>
             </div>
             {{/canexportdash}}
             {{#canedit}}
