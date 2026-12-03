@@ -85,6 +85,9 @@ $filters = dashboard_output::filters_from_request($dash);
 $renderable = new dashboard_output($dash, $courseid, $filters, $url);
 
 echo $OUTPUT->header();
-echo $OUTPUT->heading($name);
+if ($courseid != SITEID) {
+    // In a course the page heading is the course name; on the site it is already the dashboard's name.
+    echo $OUTPUT->heading($name);
+}
 echo $OUTPUT->render_from_template('local_reportsdash/dashboard', $renderable->export_for_template($OUTPUT));
 echo $OUTPUT->footer();
