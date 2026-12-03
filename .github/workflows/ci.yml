@@ -6,6 +6,17 @@ permissions:
   contents: read
 
 jobs:
+  version:
+    name: Versions match version.json
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check
+        run: node tools/sync-version.js --check
+
   test:
     name: ${{ matrix.plugin || 'local' }} · Moodle ${{ matrix.moodle-branch }} · PHP ${{ matrix.php }} · ${{ matrix.database }}${{ matrix.experimental && ' (next)' || '' }}
     runs-on: ubuntu-22.04

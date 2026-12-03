@@ -1,0 +1,8 @@
+{
+  "release": "0.4.1",
+  "version": 2026120302,
+  "requires": 2022112800,
+  "supported": [401, 503],
+  "php": ["8.0", "8.4"],
+  "maturity": "MATURITY_ALPHA"
+}

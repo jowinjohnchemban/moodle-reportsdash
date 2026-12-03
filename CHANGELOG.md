@@ -2,7 +2,7 @@
 
 All notable changes to `local_reportsdash` and `block_reportsdash`. Dates are release dates.
 
-## Unreleased
+## 0.4.1, 2026-12-04
 
 ### Changed
 - Supports Moodle 4.1 to 5.3 and PHP 8.0 to 8.4, tested on PostgreSQL, MySQL 8.4 and MariaDB.

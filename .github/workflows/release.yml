@@ -1,0 +1,65 @@
+name: Release
+
+# Push a tag v<release> (matching version.json) to publish a GitHub release with installable ZIPs.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the tag matches version.json
+        run: |
+          release=$(jq -r .release version.json)
+          if [ "${GITHUB_REF_NAME}" != "v${release}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match version.json release ${release}"
+            exit 1
+          fi
+          node tools/sync-version.js --check
+          echo "RELEASE=${release}" >> "$GITHUB_ENV"
+
+      - name: Build the plugin ZIPs
+        # Moodle's plugin installer expects one folder named after the plugin inside each ZIP.
+        run: |
+          mkdir dist
+          git archive --format=zip --prefix=reportsdash/ -o "dist/local_reportsdash-${RELEASE}.zip" HEAD:local/reportsdash
+          git archive --format=zip --prefix=reportsdash/ -o "dist/block_reportsdash-${RELEASE}.zip" HEAD:blocks/reportsdash
+          (cd dist && sha256sum *.zip > SHA256SUMS)
+
+      - name: Release notes from CHANGELOG.md
+        run: |
+          awk -v v="${RELEASE}" '
+            $0 ~ "^## " v "([ ,(]|$)" {on=1; next}
+            on && /^## / {exit}
+            on {print}
+          ' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "::error::CHANGELOG.md has no section for ${RELEASE}"
+            exit 1
+          fi
+          cat >> notes.md <<'NOTES'
+
+          ### Install
+          Install **local_reportsdash** first (Site administration > Plugins > Install plugins), then **block_reportsdash**.
+          NOTES
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/* \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "${GITHUB_REF_NAME}" \
+            --notes-file notes.md \
+            $( [ "$(jq -r .maturity version.json)" != "MATURITY_STABLE" ] && echo --prerelease )

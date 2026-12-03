@@ -13,9 +13,20 @@
   <a href="https://github.com/jowinjohnchemban/moodle-reportsdash/actions/workflows/codeql.yml"><img src="https://github.com/jowinjohnchemban/moodle-reportsdash/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a>
   <a href="https://github.com/jowinjohnchemban/moodle-reportsdash/actions/workflows/osv-scanner.yml"><img src="https://github.com/jowinjohnchemban/moodle-reportsdash/actions/workflows/osv-scanner.yml/badge.svg" alt="OSV-Scanner"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/jowinjohnchemban/moodle-reportsdash"><img src="https://api.scorecard.dev/projects/github.com/jowinjohnchemban/moodle-reportsdash/badge" alt="OpenSSF Scorecard"></a>
+  <br>
+  <a href="https://github.com/jowinjohnchemban/moodle-reportsdash/releases/latest"><img src="https://img.shields.io/github/v/release/jowinjohnchemban/moodle-reportsdash?sort=semver&amp;display_name=tag" alt="Latest release"></a>
+  <a href="https://github.com/jowinjohnchemban/moodle-reportsdash/releases/latest"><img src="https://img.shields.io/github/release-date/jowinjohnchemban/moodle-reportsdash?label=released" alt="Release date"></a>
+  <a href="version.json"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjowinjohnchemban%2Fmoodle-reportsdash%2Fmain%2Fversion.json&amp;query=%24.maturity&amp;label=maturity&amp;color=yellow" alt="Maturity"></a>
   <img src="https://img.shields.io/badge/Moodle-4.1%20%E2%80%93%205.3-f98012" alt="Moodle 4.1 to 5.3">
   <img src="https://img.shields.io/badge/PHP-8.0%20%E2%80%93%208.4-777bb4" alt="PHP 8.0 to 8.4">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL%20v3-blue" alt="GPL v3"></a>
+  <img src="https://img.shields.io/badge/database-PostgreSQL%20%7C%20MySQL%20%7C%20MariaDB-336791" alt="PostgreSQL, MySQL or MariaDB">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/jowinjohnchemban/moodle-reportsdash?label=licence" alt="Licence"></a>
+  <br>
+  <a href="https://github.com/jowinjohnchemban/moodle-reportsdash/commits/main"><img src="https://img.shields.io/github/last-commit/jowinjohnchemban/moodle-reportsdash" alt="Last commit"></a>
+  <a href="https://github.com/jowinjohnchemban/moodle-reportsdash/issues"><img src="https://img.shields.io/github/issues/jowinjohnchemban/moodle-reportsdash" alt="Open issues"></a>
+  <a href="https://github.com/jowinjohnchemban/moodle-reportsdash/releases"><img src="https://img.shields.io/github/downloads/jowinjohnchemban/moodle-reportsdash/total" alt="Downloads"></a>
+  <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen" alt="Pull requests welcome"></a>
+  <a href="https://github.com/jowinjohnchemban/moodle-reportsdash/stargazers"><img src="https://img.shields.io/github/stars/jowinjohnchemban/moodle-reportsdash?style=social" alt="GitHub stars"></a>
 </p>
 
 <p align="center">

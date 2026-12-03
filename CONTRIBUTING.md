@@ -51,3 +51,16 @@ One topic per pull request, with commits in the
 [Conventional Commits](https://www.conventionalcommits.org/) style used in the history
 (`feat(ui): ...`, `fix(sql): ...`, `docs: ...`). Describe what changes for users and how you tested it.
 By contributing you agree that your work is released under the GNU GPL v3 or later.
+
+## Releasing
+
+The version lives in one place, `version.json`.
+
+1. Change `release`, `version` (YYYYMMDDXX, always higher) and, if needed, `supported` and `php`.
+2. Run `node tools/sync-version.js` to copy it into both `version.php` files and the README.
+3. Add a `## <release>, <date>` section to `CHANGELOG.md`, and commit.
+4. Tag and push: `git tag v<release> && git push origin v<release>`.
+
+The Release workflow checks the tag matches `version.json`, builds `local_reportsdash-<release>.zip` and
+`block_reportsdash-<release>.zip`, and publishes them with that CHANGELOG section. CI fails if a file
+drifts from `version.json`.
