@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t">
+  <title id="t">Configurable reports and dashboards</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f6cbf"/>
+      <stop offset="1" stop-color="#0a4a87"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="url(#bg)"/>
+  <!-- Tile: bars -->
+  <rect x="36" y="36" width="88" height="88" rx="16" fill="#fff" fill-opacity=".96"/>
+  <rect x="54" y="84" width="14" height="24" rx="4" fill="#0f6cbf"/>
+  <rect x="73" y="66" width="14" height="42" rx="4" fill="#0f6cbf"/>
+  <rect x="92" y="52" width="14" height="56" rx="4" fill="#f98012"/>
+  <!-- Tile: donut -->
+  <rect x="132" y="36" width="88" height="88" rx="16" fill="#fff" fill-opacity=".96"/>
+  <circle cx="176" cy="80" r="26" fill="none" stroke="#d6e4f3" stroke-width="12"/>
+  <path d="M176 54 A26 26 0 1 1 152.5 91.3" fill="none" stroke="#0f6cbf" stroke-width="12" stroke-linecap="round"/>
+  <!-- Wide tile: trend line -->
+  <rect x="36" y="132" width="184" height="88" rx="16" fill="#fff" fill-opacity=".96"/>
+  <polyline points="56,198 92,170 124,184 160,154 200,160" fill="none" stroke="#0f6cbf" stroke-width="9"
+            stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="200" cy="160" r="8" fill="#f98012"/>
+</svg>
