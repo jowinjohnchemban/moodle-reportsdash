@@ -263,7 +263,7 @@ class scheduler {
         $filters = runner::clean_filters(runner::normalise_filters($rawfilters), source_impl::create($record));
         $ds = runner::get_dataset($record, runner::context_vars($courseid, $filters), $filters);
         $out = fopen('php://temp', 'w+');
-        fputcsv($out, $ds->column_names());
+        fputcsv($out, $ds->column_names(), ',', '"', '');
         $format = get_string('strftimedatetimeshort', 'core_langconfig');
         foreach ($ds->rows as $row) {
             foreach ($ds->columns as $col) {
@@ -271,7 +271,7 @@ class scheduler {
                     $row[$col['name']] = userdate($row[$col['name']], $format);
                 }
             }
-            fputcsv($out, array_values($row));
+            fputcsv($out, array_values($row), ',', '"', '');
         }
         rewind($out);
         $csv = stream_get_contents($out);
