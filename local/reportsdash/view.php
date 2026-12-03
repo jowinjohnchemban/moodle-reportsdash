@@ -46,7 +46,20 @@ if ($courseid && $courseid != SITEID) {
 }
 $courseid = runner::resolve_courseid($dash, $courseid);
 $context = runner::view_context($dash, $courseid);
-access::require_view_dashboard($dash, $context);
+
+// Not in the audience: say so plainly, without the dashboard's name, and offer a way back.
+if (!access::can_view_dashboard($dash, $context)) {
+    $PAGE->set_url(new moodle_url('/local/reportsdash/view.php', ['id' => $id]));
+    $PAGE->set_context($context);
+    $PAGE->set_title(get_string('dashboards', 'local_reportsdash'));
+    $PAGE->set_heading($courseid != SITEID ? format_string(get_course($courseid)->fullname) : $SITE->fullname);
+    echo $OUTPUT->header();
+    echo $OUTPUT->notification(get_string('dashnotshared', 'local_reportsdash'), 'info', false);
+    echo $OUTPUT->continue_button($courseid != SITEID ? new moodle_url('/course/view.php', ['id' => $courseid])
+        : new moodle_url('/my/'));
+    echo $OUTPUT->footer();
+    exit;
+}
 
 $urlparams = ['id' => $id];
 if (!$dash->get_courseid() && $courseid != SITEID) {
