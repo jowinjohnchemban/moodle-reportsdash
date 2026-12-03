@@ -1,0 +1,27 @@
+engine:
+  - changed-files:
+      - any-glob-to-any-file: ['local/reportsdash/**']
+block:
+  - changed-files:
+      - any-glob-to-any-file: ['blocks/reportsdash/**']
+javascript:
+  - changed-files:
+      - any-glob-to-any-file: ['**/amd/src/**/*.js']
+templates:
+  - changed-files:
+      - any-glob-to-any-file: ['**/templates/**', '**/styles.css']
+database:
+  - changed-files:
+      - any-glob-to-any-file: ['**/db/**']
+sql:
+  - changed-files:
+      - any-glob-to-any-file: ['local/reportsdash/classes/local/sql/**', 'local/reportsdash/ai/**']
+tests:
+  - changed-files:
+      - any-glob-to-any-file: ['**/tests/**']
+documentation:
+  - changed-files:
+      - any-glob-to-any-file: ['*.md', 'docs/**']
+ci:
+  - changed-files:
+      - any-glob-to-any-file: ['.github/**', 'tools/**', 'version.json']

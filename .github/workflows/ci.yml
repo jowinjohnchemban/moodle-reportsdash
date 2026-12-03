@@ -147,3 +147,17 @@ jobs:
       - name: Behat
         if: ${{ !cancelled() }}
         run: moodle-plugin-ci behat --profile chrome --dump
+
+  # One check for branch rules to require, whatever the matrix holds.
+  result:
+    name: CI result
+    if: ${{ always() }}
+    needs: [version, test]
+    runs-on: ubuntu-latest
+    steps:
+      - name: All jobs passed
+        run: |
+          if [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" = "true" ]; then
+            echo "::error::A CI job failed or was cancelled"
+            exit 1
+          fi
