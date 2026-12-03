@@ -102,6 +102,17 @@
     </form>
     {{/hasfilters}}
     {{^hasfilters}}{{#periodlabel}}<p class="rd-periodlabel small text-muted mb-2">{{periodlabel}}</p>{{/periodlabel}}{{/hasfilters}}
+    {{#preparing}}
+    <div class="alert alert-info d-flex flex-wrap align-items-center rd-preparing" role="status">
+        <span class="mr-3 me-3">{{#str}}summarypending, local_reportsdash{{/str}}</span>
+        {{#prepareurl}}
+        <form method="post" action="{{prepareurl}}" class="mt-1 mb-1">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+            <button type="submit" class="btn btn-primary btn-sm">{{#str}}preparenow, local_reportsdash{{/str}}</button>
+        </form>
+        {{/prepareurl}}
+    </div>
+    {{/preparing}}
     <div class="rd-drillbar d-flex flex-wrap align-items-center mb-2" data-region="drill" aria-live="polite" hidden></div>
 
     {{#haswidgets}}

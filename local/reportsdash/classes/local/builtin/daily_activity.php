@@ -74,4 +74,13 @@ class daily_activity extends report {
     public function is_available(): bool {
         return \local_reportsdash\local\stats::available();
     }
+
+    /**
+     * Reads the activity summary.
+     *
+     * @return bool
+     */
+    public function uses_summary(): bool {
+        return true;
+    }
 }

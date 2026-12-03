@@ -96,6 +96,26 @@ final class stats_test extends \advanced_testcase {
     }
 
     /**
+     * The summary is pending until made, ready when at most a night behind, pending again when further behind.
+     */
+    public function test_is_pending(): void {
+        $this->resetAfterTest();
+        $now = make_timestamp(2026, 3, 10, 12);
+        $today = stats::day_start($now);
+        set_config('statsbackfill', 3, 'local_reportsdash');
+        $this->assertTrue(stats::is_pending($now));
+        $this->assertSame(3, stats::days_to_build($now));
+        stats::build($now);
+        $this->assertFalse(stats::is_pending($now));
+        $this->assertSame(0, stats::days_to_build($now));
+        // The next morning, before the nightly run: still fine.
+        $this->assertFalse(stats::is_pending(stats::add_days($now, 1)));
+        // Two nights missed: catching up.
+        $this->assertTrue(stats::is_pending(stats::add_days($now, 2)));
+        $this->assertSame($today, (int)get_config('local_reportsdash', 'statsnextday'));
+    }
+
+    /**
      * The summary is exported per course and deleted with the user.
      */
     public function test_privacy(): void {

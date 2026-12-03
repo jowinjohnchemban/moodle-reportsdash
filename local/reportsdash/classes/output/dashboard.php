@@ -196,6 +196,25 @@ class dashboard implements \renderable, \templatable {
             }
         }
         $hidden = [];
+        // Activity widgets are empty until the nightly summary has been made once: say so.
+        $preparing = false;
+        if (\local_reportsdash\local\stats::is_pending()) {
+            foreach ($dash->get_placed_widgets() as $placed) {
+                if ($this->onlywidget && (int)$placed['widget']->get('id') !== $this->onlywidget) {
+                    continue;
+                }
+                if (self::uses_summary((int)$placed['widget']->get('sourceid'))) {
+                    $preparing = true;
+                    break;
+                }
+            }
+        }
+        $prepareurl = '';
+        if ($preparing && has_capability('moodle/site:config', \context_system::instance())) {
+            $prepareurl = (new \moodle_url('/local/reportsdash/prepare.php',
+                ['returnurl' => $this->pageurl->out_as_local_url(false)]))->out(false);
+        }
+
         $canexportdash = $canexport && $this->showheader && !$this->onlywidget && !empty($widgets);
         $period = $this->filters['period'] ?? '';
         $periods = [];
@@ -219,6 +238,9 @@ class dashboard implements \renderable, \templatable {
             'canedit' => $canedit && $this->showheader,
             'caneditlayout' => $canedit && $this->showheader && !$this->onlywidget,
             'canexportdash' => $canexportdash,
+            'preparing' => $preparing,
+            'prepareurl' => $prepareurl,
+            'sesskey' => sesskey(),
             'scheduleurl' => $canexportdash && $canedit
                 ? (new \moodle_url('/local/reportsdash/schedules.php', ['dashid' => $id]))->out(false) : '',
             'editurl' => (new \moodle_url('/local/reportsdash/edit_dashboard.php', ['id' => $id]))->out(false),
@@ -276,6 +298,23 @@ class dashboard implements \renderable, \templatable {
             $params['drillfrom'] = (int)($this->filters['drillfrom'] ?? 0);
         }
         return $params;
+    }
+
+    /**
+     * Whether a source is a pre-built report that reads the activity summary.
+     *
+     * @param int $sourceid
+     * @return bool
+     */
+    protected static function uses_summary(int $sourceid): bool {
+        static $known = [];
+        if (!array_key_exists($sourceid, $known)) {
+            $src = $sourceid ? \local_reportsdash\persistent\source::get_record(['id' => $sourceid]) : null;
+            $report = $src && $src->get('type') === \local_reportsdash\persistent\source::TYPE_BUILTIN
+                ? \local_reportsdash\local\builtin\registry::get((string)($src->get_json('config')['report'] ?? '')) : null;
+            $known[$sourceid] = $report && $report->uses_summary();
+        }
+        return $known[$sourceid];
     }
 
     /**

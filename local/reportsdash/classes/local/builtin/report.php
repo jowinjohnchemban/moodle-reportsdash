@@ -60,6 +60,15 @@ abstract class report {
     }
 
     /**
+     * Whether the report reads the nightly activity summary (and is empty until it is made).
+     *
+     * @return bool
+     */
+    public function uses_summary(): bool {
+        return false;
+    }
+
+    /**
      * Group shown in lists: activity, courses, learners or users.
      *
      * @return string

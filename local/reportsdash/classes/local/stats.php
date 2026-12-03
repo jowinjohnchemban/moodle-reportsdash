@@ -103,11 +103,7 @@ class stats {
             return 0;
         }
         $today = self::day_start($now ?: time());
-        $next = (int)get_config('local_reportsdash', 'statsnextday');
-        if (!$next) {
-            $backfill = (int)get_config('local_reportsdash', 'statsbackfill');
-            $next = self::add_days($today, -($backfill > 0 ? $backfill : self::DEFAULT_BACKFILL));
-        }
+        $next = self::next_day($today);
         $done = 0;
         while ($next < $today && (!$maxdays || $done < $maxdays)) {
             $rows = self::build_day($next);
@@ -182,6 +178,50 @@ class stats {
         }
         $transaction->allow_commit();
         return $written;
+    }
+
+    /**
+     * The first day still to summarise: the stored one, or on the first run the start of the backfill.
+     *
+     * @param int $today Start of today.
+     * @return int
+     */
+    protected static function next_day(int $today): int {
+        $next = (int)get_config('local_reportsdash', 'statsnextday');
+        if (!$next) {
+            $backfill = (int)get_config('local_reportsdash', 'statsbackfill');
+            $next = self::add_days($today, -($backfill > 0 ? $backfill : self::DEFAULT_BACKFILL));
+        }
+        return $next;
+    }
+
+    /**
+     * How many days build() would summarise now, for a progress bar.
+     *
+     * @param int $now
+     * @return int
+     */
+    public static function days_to_build(int $now = 0): int {
+        $today = self::day_start($now ?: time());
+        $days = 0;
+        for ($day = self::next_day($today); $day < $today; $day = self::add_days($day, 1)) {
+            $days++;
+        }
+        return $days;
+    }
+
+    /**
+     * Whether the summary is not ready yet: never made, or more than a night behind (catching up).
+     *
+     * @param int $now Current time (tests pass a fixed one).
+     * @return bool
+     */
+    public static function is_pending(int $now = 0): bool {
+        if (!self::available()) {
+            return false;
+        }
+        $next = (int)get_config('local_reportsdash', 'statsnextday');
+        return !$next || $next < self::add_days(self::day_start($now ?: time()), -1);
     }
 
     /**
