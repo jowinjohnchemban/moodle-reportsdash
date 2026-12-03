@@ -47,7 +47,7 @@ class transfer {
 
     /** Widget settings kept in the file (widget editor field names). */
     const SETTINGS = ['charttype', 'showlegend', 'dimension', 'bucket', 'series', 'splitby', 'sort', 'limit', 'other',
-        'kpicolumn', 'kpiagg', 'kpiformat', 'kpidecimals', 'kpisuffix', 'kpicompare', 'note'];
+        'kpicolumn', 'kpiagg', 'kpiformat', 'kpidecimals', 'kpisuffix', 'kpicompare', 'kpiicon', 'note'];
 
     /**
      * A dashboard as an array ready for json_encode.

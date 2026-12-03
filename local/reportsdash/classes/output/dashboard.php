@@ -164,6 +164,9 @@ class dashboard implements \renderable, \templatable {
             $item['info'] = $note !== '' ? format_string($note, true, ['context' => $context, 'escape' => false])
                 : ($item['istext'] ? '' : ($sourceinfo[$sourceid] ?? ''));
             $item['hasmenu'] = $canedit || $item['canexport'];
+            if ($w->get('type') === 'kpi' && ($icon = $w->get_kpi_icon())) {
+                $item['kpiicon'] = $output->pix_icon($icon, '');
+            }
             if ($item['istext']) {
                 $item['text'] = format_text($config['text'] ?? '', $config['textformat'] ?? FORMAT_HTML, ['context' => $context]);
             }

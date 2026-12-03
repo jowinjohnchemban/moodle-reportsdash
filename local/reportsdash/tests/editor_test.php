@@ -252,4 +252,24 @@ final class editor_test extends \advanced_testcase {
         $this->assertTrue($widgets[(int)$plain->get('id')]['hasmenu']);
         $this->assertStringContainsString('format=excel', $widgets[(int)$plain->get('id')]['excelurl']);
     }
+
+    /**
+     * A KPI tile's icon: chosen, none, or guessed from the title and number format.
+     */
+    public function test_kpi_icon(): void {
+        $this->resetAfterTest();
+        [$src, $dash] = $this->make_fixture();
+        $kpi = function(string $title, string $icon, string $format = 'number') use ($src, $dash) {
+            return widget_editor::save(new dashboard($dash->get('id')), null, $this->form($src->get('id'),
+                ['type' => 'kpi', 'title' => $title, 'kpicolumn' => 'n', 'kpiagg' => 'sum', 'kpiformat' => $format,
+                    'kpiicon' => $icon]));
+        };
+        $this->assertSame('i/grades', $kpi('Learners', 'grades')->get_kpi_icon());
+        $this->assertNull($kpi('Learners', 'none')->get_kpi_icon());
+        $this->assertSame('i/users', $kpi('Active learners', 'auto')->get_kpi_icon());
+        $this->assertSame('i/enrolusers', $kpi('New enrolments', 'auto')->get_kpi_icon());
+        $this->assertSame('i/duration', $kpi('Busy', 'auto', 'duration')->get_kpi_icon());
+        $this->assertSame('i/report', $kpi('Busy', 'bogus')->get_kpi_icon());
+        $this->assertSame('auto', widget_editor::form_data(new dashboard($dash->get('id')), $kpi('X', 'bogus'))['kpiicon']);
+    }
 }

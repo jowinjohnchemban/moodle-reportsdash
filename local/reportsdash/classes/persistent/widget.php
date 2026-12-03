@@ -39,6 +39,44 @@ class widget extends \core\persistent {
     const CHART_TYPES = ['bar', 'hbar', 'stackedbar', 'line', 'area', 'pie', 'doughnut', 'radar', 'polarArea',
         'scatter', 'bubble', 'barline'];
 
+    /** KPI tile icons: name => core pix icon. */
+    const KPI_ICONS = [
+        'users' => 'i/users',
+        'enrolments' => 'i/enrolusers',
+        'time' => 'i/duration',
+        'completion' => 'i/checked',
+        'grades' => 'i/grades',
+        'courses' => 'i/course',
+        'activity' => 'i/report',
+    ];
+
+    /**
+     * The KPI tile's icon: the one chosen, or for "auto" one that fits the title and number format.
+     *
+     * @return string|null Core pix name, or null for none.
+     */
+    public function get_kpi_icon(): ?string {
+        $kpi = $this->get_json('config')['kpi'] ?? [];
+        $icon = (string)($kpi['icon'] ?? 'auto');
+        if ($icon === 'none') {
+            return null;
+        }
+        if (isset(self::KPI_ICONS[$icon])) {
+            return self::KPI_ICONS[$icon];
+        }
+        $title = \core_text::strtolower((string)$this->get('title'));
+        $guesses = ['enrol' => 'enrolments', 'learner' => 'users', 'user' => 'users', 'student' => 'users',
+            'account' => 'users', 'grade' => 'grades', 'score' => 'grades', 'complet' => 'completion',
+            'hour' => 'time', 'time' => 'time', 'minute' => 'time', 'course' => 'courses'];
+        foreach ($guesses as $word => $name) {
+            if (strpos($title, $word) !== false) {
+                return self::KPI_ICONS[$name];
+            }
+        }
+        $format = (string)($kpi['format'] ?? '');
+        return self::KPI_ICONS[$format === 'duration' ? 'time' : ($format === 'percent' ? 'completion' : 'activity')];
+    }
+
     /**
      * Properties.
      *

@@ -26,7 +26,7 @@
 
 .local-reportsdash .rd-pick:hover,
 .local-reportsdash .rd-pick:focus {
-    color: var(--primary, #0f6cbf);
+    color: var(--primary, var(--bs-primary, #0f6cbf));
 }
 
 /*
@@ -270,6 +270,42 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
+}
+
+/* KPI tile with an icon: the icon in a tinted circle beside the number and change; the sparkline below both. */
+.local-reportsdash .rd-kpi.rd-kpi-hasicon {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: .75rem;
+    align-content: center;
+    align-items: center;
+}
+
+.local-reportsdash .rd-kpi-hasicon > :not(.rd-kpi-icon) {
+    grid-column: 2;
+}
+
+.local-reportsdash .rd-kpi-hasicon > .rd-kpi-spark {
+    grid-column: 1 / -1;
+}
+
+.local-reportsdash .rd-kpi-icon {
+    grid-row: 1 / span 2;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary, var(--bs-primary, #0f6cbf));
+    background: rgba(15, 108, 191, .1);
+}
+
+.local-reportsdash .rd-kpi-icon .icon {
+    margin: 0;
+    font-size: 1.25rem;
+    width: auto;
+    height: auto;
 }
 
 .local-reportsdash .rd-kpi-value {

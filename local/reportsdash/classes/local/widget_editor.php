@@ -154,6 +154,8 @@ class widget_editor {
                 'decimals' => max(0, min(6, (int)$f('kpidecimals', 0))),
                 'suffix' => clean_param((string)$f('kpisuffix', ''), PARAM_TEXT),
                 'compare' => !empty($f('kpicompare', 0)),
+                'icon' => in_array($f('kpiicon', 'auto'), array_merge(['auto', 'none'], array_keys(widget::KPI_ICONS)), true)
+                    ? (string)$f('kpiicon', 'auto') : 'auto',
             ],
             'note' => trim(clean_param((string)$f('note', ''), PARAM_TEXT)),
             'text' => is_array($text) ? (string)($text['text'] ?? '') : '',
@@ -197,6 +199,7 @@ class widget_editor {
             'kpidecimals' => $kpi['decimals'] ?? 0,
             'kpisuffix' => $kpi['suffix'] ?? '',
             'kpicompare' => !empty($kpi['compare']),
+            'kpiicon' => $kpi['icon'] ?? 'auto',
             'text_editor' => ['text' => $config['text'] ?? '', 'format' => $config['textformat'] ?? FORMAT_HTML],
             'note' => $config['note'] ?? '',
             'w' => $pos['w'],

@@ -110,6 +110,7 @@ export class Dashboard {
                 entry.payload = JSON.parse(response.data);
                 entry.charts = renderPayload(body, entry.payload, str, title.trim(),
                     (column, value) => this.pick(parseInt(id, 10), column, value));
+                this.addKpiIcon(widget, body);
                 this.bindPng(widget, entry);
                 return entry;
             })
@@ -131,6 +132,24 @@ export class Dashboard {
         if (old) {
             old.charts.forEach((c) => c.destroy());
             this.state.delete(id);
+        }
+    }
+
+    /**
+     * Put the KPI tile's icon (rendered by the server in a template element) beside the number.
+     *
+     * @param {HTMLElement} widget
+     * @param {HTMLElement} body
+     */
+    addKpiIcon(widget, body) {
+        const icon = widget.querySelector('template[data-region="kpiicon"]');
+        const tile = body.querySelector('.rd-kpi');
+        if (icon && tile) {
+            const holder = el('div', 'rd-kpi-icon');
+            holder.setAttribute('aria-hidden', 'true');
+            holder.appendChild(icon.content.cloneNode(true));
+            tile.classList.add('rd-kpi-hasicon');
+            tile.insertBefore(holder, tile.firstChild);
         }
     }
 

@@ -184,7 +184,13 @@ class widget_form extends \core_form\dynamic_form {
         $mform->setType('kpisuffix', PARAM_TEXT);
         $mform->addElement('advcheckbox', 'kpicompare', $s('kpicompare'));
         $mform->addHelpButton('kpicompare', 'kpicompare', 'local_reportsdash');
-        foreach (['kpicolumn', 'kpiagg', 'kpiformat', 'kpidecimals', 'kpisuffix', 'kpicompare'] as $el) {
+        $icons = ['auto' => $s('kpiicon_auto'), 'none' => get_string('none')];
+        foreach (array_keys(widget::KPI_ICONS) as $icon) {
+            $icons[$icon] = $s('kpiicon_' . $icon);
+        }
+        $mform->addElement('select', 'kpiicon', $s('kpiicon'), $icons);
+        $mform->setDefault('kpiicon', 'auto');
+        foreach (['kpicolumn', 'kpiagg', 'kpiformat', 'kpidecimals', 'kpisuffix', 'kpicompare', 'kpiicon'] as $el) {
             $mform->hideIf($el, 'type', 'neq', 'kpi');
         }
 
