@@ -1,1 +1,5 @@
 tools/node_modules/
+# Local development only: demo data scripts and the config.php that loads a linked Moodle site.
+/dev/
+/config.php
+phpunit.xml
