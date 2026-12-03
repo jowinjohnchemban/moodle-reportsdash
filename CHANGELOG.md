@@ -2,6 +2,12 @@
 
 All notable changes to `local_reportsdash` and `block_reportsdash`. Dates are release dates.
 
+## 0.4.2, 2026-12-04
+
+### Changed
+- Files name their copyright holder, as the Moodle plugins directory requires.
+- Releases can be published to the Moodle plugins directory automatically.
+
 ## 0.4.1, 2026-12-04
 
 ### Changed
