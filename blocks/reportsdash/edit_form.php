@@ -30,7 +30,6 @@ use local_reportsdash\persistent\widget;
  * Edit form.
  */
 class block_reportsdash_edit_form extends block_edit_form {
-
     /**
      * Fields.
      *

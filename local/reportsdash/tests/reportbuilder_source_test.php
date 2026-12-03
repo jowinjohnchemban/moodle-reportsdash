@@ -34,7 +34,6 @@ use local_reportsdash\persistent\widget;
  * @covers     \local_reportsdash\local\source\reportbuilder_table
  */
 final class reportbuilder_source_test extends \advanced_testcase {
-
     /**
      * A custom report of users with the given columns, wrapped in a source.
      *

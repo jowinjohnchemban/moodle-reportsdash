@@ -33,7 +33,6 @@ use local_reportsdash\persistent\source;
  * @covers     \local_reportsdash\local\source\builtin
  */
 final class builtin_test extends \advanced_testcase {
-
     /**
      * The source made for a report on install.
      *

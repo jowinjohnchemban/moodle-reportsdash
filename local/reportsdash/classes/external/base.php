@@ -26,21 +26,16 @@ namespace local_reportsdash\external;
 
 defined('MOODLE_INTERNAL') || die();
 
-if (class_exists('\core_external\external_api')) {
-    /**
-     * Base class (Moodle 4.2+).
-     */
-    abstract class base extends \core_external\external_api {
-        use structures;
-    }
-} else {
+// Moodle 4.1 has the class in lib/externallib.php under its old name.
+if (!class_exists('\core_external\external_api')) {
     global $CFG;
     require_once($CFG->libdir . '/externallib.php');
+    class_alias('\external_api', '\core_external\external_api');
+}
 
-    /**
-     * Base class (Moodle 4.1).
-     */
-    abstract class base extends \external_api {
-        use structures;
-    }
+/**
+ * Base class for the plugin's external functions.
+ */
+abstract class base extends \core_external\external_api {
+    use structures;
 }

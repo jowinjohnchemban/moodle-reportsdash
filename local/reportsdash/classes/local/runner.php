@@ -29,7 +29,6 @@ use local_reportsdash\persistent\widget;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class runner {
-
     /** Rows sent to a table widget. */
     const TABLE_MAX_ROWS = 500;
 
@@ -52,8 +51,12 @@ class runner {
         }
         if ($courseid && $courseid != SITEID) {
             if (!access::can_use_course($courseid)) {
-                throw new \required_capability_exception(\context_course::instance($courseid),
-                    'moodle/course:view', 'nopermissions', '');
+                throw new \required_capability_exception(
+                    \context_course::instance($courseid),
+                    'moodle/course:view',
+                    'nopermissions',
+                    ''
+                );
             }
             return $courseid;
         }
@@ -204,7 +207,7 @@ class runner {
         }
         $column = $drill['column'];
         $copy = clone $ds;
-        $copy->rows = array_values(array_filter($ds->rows, function($row) use ($column, $drill) {
+        $copy->rows = array_values(array_filter($ds->rows, function ($row) use ($column, $drill) {
             return isset($row[$column]) && (string)$row[$column] === $drill['value'];
         }));
         return $copy;
@@ -240,7 +243,7 @@ class runner {
             return $ds;
         }
         $copy = clone $ds;
-        $copy->rows = array_values(array_filter($ds->rows, function($row) use ($ds, $search) {
+        $copy->rows = array_values(array_filter($ds->rows, function ($row) use ($ds, $search) {
             foreach ($ds->columns as $col) {
                 $value = $row[$col['name']] ?? '';
                 if ($col['type'] === dataset::TYPE_TIMESTAMP && $value) {
@@ -270,7 +273,7 @@ class runner {
         }
         $numeric = $type !== dataset::TYPE_TEXT;
         $copy = clone $ds;
-        usort($copy->rows, function($a, $b) use ($column, $numeric, $desc) {
+        usort($copy->rows, function ($a, $b) use ($column, $numeric, $desc) {
             $x = $a[$column] ?? null;
             $y = $b[$column] ?? null;
             if ($x === null || $x === '' || $y === null || $y === '') {
@@ -408,12 +411,17 @@ class runner {
                 'sparkline' => null,
             ];
             // Change against the previous period of the same length.
-            if (!empty($kpi['compare']) && isset($filters['STARTTIME'], $filters['ENDTIME'])
-                    && $filters['ENDTIME'] > $filters['STARTTIME']) {
+            if (
+                !empty($kpi['compare']) && isset($filters['STARTTIME'], $filters['ENDTIME'])
+                    && $filters['ENDTIME'] > $filters['STARTTIME']
+            ) {
                 $span = $filters['ENDTIME'] - $filters['STARTTIME'];
                 $prevfilters = ['STARTTIME' => $filters['STARTTIME'] - $span, 'ENDTIME' => $filters['STARTTIME'] - 1] + $filters;
-                $prev = self::apply_drill(self::get_dataset($record, self::context_vars($courseid, $prevfilters), $prevfilters),
-                    $drill, (int)$widget->get('id'));
+                $prev = self::apply_drill(
+                    self::get_dataset($record, self::context_vars($courseid, $prevfilters), $prevfilters),
+                    $drill,
+                    (int)$widget->get('id')
+                );
                 $out['previous'] = transform::aggregate_all($prev, $column, $agg);
             }
             if (!empty($tconfig['dimension']) && $ds->rows) {

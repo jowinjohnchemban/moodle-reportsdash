@@ -31,7 +31,6 @@ use local_reportsdash\persistent\dashboard;
  * Configurable reports dashboard block.
  */
 class block_reportsdash extends block_base {
-
     /**
      * Init.
      */
@@ -111,11 +110,17 @@ class block_reportsdash extends block_base {
         // No filter bar in a block: it shows the dashboard's default period.
         $filters = dashboard_output::filters_from_request($dash, false);
         $renderable = new dashboard_output($dash, $courseid, $filters, $this->page->url, $widgetid ?: null, false);
-        $this->content->text = $OUTPUT->render_from_template('local_reportsdash/dashboard',
-            $renderable->export_for_template($OUTPUT));
-        $this->content->footer = html_writer::link(new moodle_url('/local/reportsdash/view.php',
-            ['id' => $dashid] + ($courseid != SITEID && !$dash->get_courseid() ? ['courseid' => $courseid] : [])),
-            get_string('openfull', 'block_reportsdash'));
+        $this->content->text = $OUTPUT->render_from_template(
+            'local_reportsdash/dashboard',
+            $renderable->export_for_template($OUTPUT)
+        );
+        $this->content->footer = html_writer::link(
+            new moodle_url(
+                '/local/reportsdash/view.php',
+                ['id' => $dashid] + ($courseid != SITEID && !$dash->get_courseid() ? ['courseid' => $courseid] : [])
+            ),
+            get_string('openfull', 'block_reportsdash')
+        );
         return $this->content;
     }
 }

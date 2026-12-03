@@ -49,8 +49,10 @@ $PAGE->set_pagelayout('admin');
 $indexurl = new moodle_url('/local/reportsdash/index.php');
 
 if (!access::can_manage_source($record ?: new source(0, (object)['type' => $type]))) {
-    require_capability($type === source::TYPE_SQL ? 'local/reportsdash:managesql' : 'local/reportsdash:managesources',
-        $context);
+    require_capability(
+        $type === source::TYPE_SQL ? 'local/reportsdash:managesql' : 'local/reportsdash:managesources',
+        $context
+    );
 }
 if ($type === source::TYPE_REPORTBUILDER && !reportbuilder::available()) {
     throw new moodle_exception('reportbuilderdisabled', 'local_reportsdash');
@@ -80,8 +82,11 @@ if ($record && $action === 'delete') {
         echo $OUTPUT->notification(get_string('sourceinuse', 'local_reportsdash', $inuse), 'error');
         echo $OUTPUT->continue_button($indexurl);
     } else {
-        echo $OUTPUT->confirm(get_string('confirmdeletesource', 'local_reportsdash', format_string($record->get('name'))),
-            new moodle_url($url, ['action' => 'delete', 'confirm' => 1, 'sesskey' => sesskey()]), $indexurl);
+        echo $OUTPUT->confirm(
+            get_string('confirmdeletesource', 'local_reportsdash', format_string($record->get('name'))),
+            new moodle_url($url, ['action' => 'delete', 'confirm' => 1, 'sesskey' => sesskey()]),
+            $indexurl
+        );
     }
     echo $OUTPUT->footer();
     die();
@@ -123,8 +128,12 @@ if ($form->is_cancelled()) {
         $record->set_json('config', ['sql' => (string)$data->sql]);
     }
     $record->save();
-    redirect(new moodle_url('/local/reportsdash/source.php', ['id' => $record->get('id')]),
-        get_string('changessaved'), null, \core\output\notification::NOTIFY_SUCCESS);
+    redirect(
+        new moodle_url('/local/reportsdash/source.php', ['id' => $record->get('id')]),
+        get_string('changessaved'),
+        null,
+        \core\output\notification::NOTIFY_SUCCESS
+    );
 }
 
 echo $OUTPUT->header();

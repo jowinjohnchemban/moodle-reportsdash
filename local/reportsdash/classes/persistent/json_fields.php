@@ -24,7 +24,6 @@ namespace local_reportsdash\persistent;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 trait json_fields {
-
     /**
      * Decode a JSON column.
      *

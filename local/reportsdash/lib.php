@@ -36,8 +36,14 @@ function local_reportsdash_extend_navigation_course(navigation_node $navigation,
         return;
     }
     $url = new moodle_url('/local/reportsdash/index.php', ['courseid' => $course->id]);
-    $navigation->add(get_string('dashboards', 'local_reportsdash'), $url, navigation_node::TYPE_SETTING,
-        null, 'local_reportsdash', new pix_icon('i/report', ''));
+    $navigation->add(
+        get_string('dashboards', 'local_reportsdash'),
+        $url,
+        navigation_node::TYPE_SETTING,
+        null,
+        'local_reportsdash',
+        new pix_icon('i/report', '')
+    );
 }
 
 /**
@@ -50,10 +56,17 @@ function local_reportsdash_extend_navigation_course(navigation_node $navigation,
  * @param stdClass|null $course
  */
 function local_reportsdash_myprofile_navigation(\core_user\output\myprofile\tree $tree, $user, $iscurrentuser, $course) {
-    if (!$iscurrentuser || !isloggedin() || isguestuser()
-            || !\local_reportsdash\local\access::dashboards_for(context_system::instance())) {
+    if (
+        !$iscurrentuser || !isloggedin() || isguestuser()
+            || !\local_reportsdash\local\access::dashboards_for(context_system::instance())
+    ) {
         return;
     }
-    $tree->add_node(new \core_user\output\myprofile\node('reports', 'local_reportsdash',
-        get_string('dashboards', 'local_reportsdash'), null, new moodle_url('/local/reportsdash/index.php')));
+    $tree->add_node(new \core_user\output\myprofile\node(
+        'reports',
+        'local_reportsdash',
+        get_string('dashboards', 'local_reportsdash'),
+        null,
+        new moodle_url('/local/reportsdash/index.php')
+    ));
 }

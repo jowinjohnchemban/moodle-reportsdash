@@ -24,7 +24,6 @@ namespace local_reportsdash\local;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class dataset {
-
     /** Column types. */
     const TYPE_TEXT = 'text';
     /** Integer. */

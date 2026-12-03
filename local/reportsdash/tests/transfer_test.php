@@ -33,7 +33,6 @@ use local_reportsdash\persistent\widget;
  * @covers     \local_reportsdash\local\transfer
  */
 final class transfer_test extends \advanced_testcase {
-
     /**
      * A dashboard with an SQL chart, a pre-built table and a text widget.
      *
@@ -175,8 +174,10 @@ final class transfer_test extends \advanced_testcase {
         // As the build_stats task does on a new site, where the activity reports come after install.
         \local_reportsdash\local\builtin\registry::install_sources();
         $sources = source::count_records();
-        foreach ([[$site, \context_system::instance(), SITEID], [$incourse, \context_course::instance($course->id),
-                (int)$course->id]] as [$templates, $context, $courseid]) {
+        foreach (
+            [[$site, \context_system::instance(), SITEID], [$incourse, \context_course::instance($course->id),
+                (int)$course->id]] as [$templates, $context, $courseid]
+        ) {
             foreach ($templates as $key => $template) {
                 $dash = transfer::import($template['data'], $context, $template['name']);
                 $this->assertSame($template['name'], $dash->get('name'));

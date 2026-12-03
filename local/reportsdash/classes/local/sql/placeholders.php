@@ -32,7 +32,6 @@ namespace local_reportsdash\local\sql;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class placeholders {
-
     /** @var string[] Filters whose values are integers. */
     const INT_FILTERS = ['COURSES', 'CATEGORIES', 'USERS', 'COHORTS', 'STARTTIME', 'ENDTIME'];
 

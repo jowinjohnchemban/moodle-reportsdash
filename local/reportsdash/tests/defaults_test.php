@@ -31,7 +31,6 @@ use local_reportsdash\persistent\dashboard;
  * @covers     \local_reportsdash\local\defaults
  */
 final class defaults_test extends \advanced_testcase {
-
     /**
      * The install made them; who sees which, where.
      */

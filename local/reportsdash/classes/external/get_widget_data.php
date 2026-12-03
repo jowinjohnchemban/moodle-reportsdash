@@ -28,7 +28,6 @@ use local_reportsdash\persistent\widget;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class get_widget_data extends base {
-
     /**
      * Parameters.
      *
@@ -51,8 +50,10 @@ class get_widget_data extends base {
      * @return array
      */
     public static function execute(int $widgetid, int $courseid = 0, string $filters = '{}'): array {
-        $params = self::validate_parameters(self::execute_parameters(),
-            ['widgetid' => $widgetid, 'courseid' => $courseid, 'filters' => $filters]);
+        $params = self::validate_parameters(
+            self::execute_parameters(),
+            ['widgetid' => $widgetid, 'courseid' => $courseid, 'filters' => $filters]
+        );
 
         $widget = new widget($params['widgetid']);
         $dash = $widget->get_dashboard();

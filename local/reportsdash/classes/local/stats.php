@@ -29,7 +29,6 @@ namespace local_reportsdash\local;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class stats {
-
     /** Summary table. */
     const TABLE = 'local_reportsdash_stat_daily';
 
@@ -130,15 +129,19 @@ class stats {
         $transaction = $DB->start_delegated_transaction();
         $DB->delete_records(self::TABLE, ['day' => $day]);
 
-        $rs = $DB->get_recordset_select('logstore_standard_log',
+        $rs = $DB->get_recordset_select(
+            'logstore_standard_log',
             'timecreated >= :start AND timecreated < :end AND userid > 0 AND anonymous = 0 AND realuserid IS NULL',
-            ['start' => $day, 'end' => $end], 'userid, timecreated, id', 'id, userid, courseid, timecreated');
+            ['start' => $day, 'end' => $end],
+            'userid, timecreated, id',
+            'id, userid, courseid, timecreated'
+        );
         $written = 0;
         $pending = [];
         $user = 0;
         $courses = [];
         $prev = null;
-        $flush = function() use (&$courses, &$pending, &$written, &$user, $day, $DB) {
+        $flush = function () use (&$courses, &$pending, &$written, &$user, $day, $DB) {
             foreach ($courses as $courseid => [$events, $time]) {
                 $pending[] = ['day' => $day, 'courseid' => $courseid, 'userid' => $user, 'events' => $events,
                     'timespent' => $time];

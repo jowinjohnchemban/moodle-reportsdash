@@ -77,8 +77,10 @@ $PAGE->set_context($context);
 $name = format_string($dash->get('name'), true, ['context' => $context]);
 $PAGE->set_title($name);
 $PAGE->set_heading($courseid != SITEID ? format_string(get_course($courseid)->fullname) : $name);
-$PAGE->navbar->add(get_string('dashboards', 'local_reportsdash'),
-    new moodle_url('/local/reportsdash/index.php', $dash->get_courseid() ? ['courseid' => $courseid] : []));
+$PAGE->navbar->add(
+    get_string('dashboards', 'local_reportsdash'),
+    new moodle_url('/local/reportsdash/index.php', $dash->get_courseid() ? ['courseid' => $courseid] : [])
+);
 $PAGE->navbar->add($name);
 
 $filters = dashboard_output::filters_from_request($dash);

@@ -38,7 +38,6 @@ use local_reportsdash\persistent\widget;
  * @covers     \local_reportsdash\external\preview_widget
  */
 final class editor_test extends \advanced_testcase {
-
     /**
      * An SQL source listing courses, and an empty dashboard owned by the admin.
      *
@@ -236,13 +235,22 @@ final class editor_test extends \advanced_testcase {
         $src->update();
 
         $plain = widget_editor::save($dash, null, $this->form($src->get('id')));
-        $noted = widget_editor::save(new dashboard($dash->get('id')), null,
-            $this->form($src->get('id'), ['title' => 'Noted', 'note' => 'Counted once a day.']));
-        $this->assertSame('Counted once a day.',
-            widget_editor::form_data(new dashboard($dash->get('id')), $noted)['note']);
+        $noted = widget_editor::save(
+            new dashboard($dash->get('id')),
+            null,
+            $this->form($src->get('id'), ['title' => 'Noted', 'note' => 'Counted once a day.'])
+        );
+        $this->assertSame(
+            'Counted once a day.',
+            widget_editor::form_data(new dashboard($dash->get('id')), $noted)['note']
+        );
 
-        $output = new \local_reportsdash\output\dashboard(new dashboard($dash->get('id')), SITEID, [],
-            new \moodle_url('/local/reportsdash/view.php', ['id' => $dash->get('id')]));
+        $output = new \local_reportsdash\output\dashboard(
+            new dashboard($dash->get('id')),
+            SITEID,
+            [],
+            new \moodle_url('/local/reportsdash/view.php', ['id' => $dash->get('id')])
+        );
         $widgets = [];
         foreach ($output->export_for_template($PAGE->get_renderer('core'))['widgets'] as $w) {
             $widgets[(int)$w['id']] = $w;
@@ -259,10 +267,12 @@ final class editor_test extends \advanced_testcase {
     public function test_kpi_icon(): void {
         $this->resetAfterTest();
         [$src, $dash] = $this->make_fixture();
-        $kpi = function(string $title, string $icon, string $format = 'number') use ($src, $dash) {
-            return widget_editor::save(new dashboard($dash->get('id')), null, $this->form($src->get('id'),
+        $kpi = function (string $title, string $icon, string $format = 'number') use ($src, $dash) {
+            return widget_editor::save(new dashboard($dash->get('id')), null, $this->form(
+                $src->get('id'),
                 ['type' => 'kpi', 'title' => $title, 'kpicolumn' => 'n', 'kpiagg' => 'sum', 'kpiformat' => $format,
-                    'kpiicon' => $icon]));
+                'kpiicon' => $icon]
+            ));
         };
         $this->assertSame('i/grades', $kpi('Learners', 'grades')->get_kpi_icon());
         $this->assertNull($kpi('Learners', 'none')->get_kpi_icon());

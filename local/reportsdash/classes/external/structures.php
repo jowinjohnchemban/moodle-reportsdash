@@ -24,7 +24,6 @@ namespace local_reportsdash\external;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 trait structures {
-
     /**
      * Class name for an external structure type.
      *

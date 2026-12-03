@@ -34,7 +34,6 @@ use local_reportsdash\persistent\widget;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class scheduler {
-
     /** Items listed per chart in the email. */
     const TOP_ITEMS = 5;
 
@@ -92,8 +91,15 @@ class scheduler {
                 }
                 $email = self::build($schedule, $dash, $courseid, $context, $now);
                 $from = \core_user::get_noreply_user();
-                $ok = email_to_user($user, $from, $email['subject'], $email['text'], $email['html'],
-                    $email['attachment'] ?? '', $email['attachname'] ?? '');
+                $ok = email_to_user(
+                    $user,
+                    $from,
+                    $email['subject'],
+                    $email['text'],
+                    $email['html'],
+                    $email['attachment'] ?? '',
+                    $email['attachname'] ?? ''
+                );
                 if ($ok) {
                     $sent++;
                 }

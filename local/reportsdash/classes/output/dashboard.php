@@ -28,7 +28,6 @@ use local_reportsdash\persistent\dashboard as dashboard_record;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class dashboard implements \renderable, \templatable {
-
     /** @var dashboard_record */
     protected $dash;
 
@@ -57,8 +56,14 @@ class dashboard implements \renderable, \templatable {
      * @param int|null $onlywidget
      * @param bool $showheader
      */
-    public function __construct(dashboard_record $dash, int $courseid, array $filters, \moodle_url $pageurl,
-            ?int $onlywidget = null, bool $showheader = true) {
+    public function __construct(
+        dashboard_record $dash,
+        int $courseid,
+        array $filters,
+        \moodle_url $pageurl,
+        ?int $onlywidget = null,
+        bool $showheader = true
+    ) {
         $this->dash = $dash;
         $this->courseid = $courseid;
         $this->filters = $filters;
@@ -127,8 +132,10 @@ class dashboard implements \renderable, \templatable {
         $id = (int)$dash->get('id');
         $context = $dash->get_context();
         $canedit = access::can_edit_dashboard($dash);
-        $canexport = has_capability('local/reportsdash:export',
-            $this->courseid && $this->courseid != SITEID ? \context_course::instance($this->courseid) : $context);
+        $canexport = has_capability(
+            'local/reportsdash:export',
+            $this->courseid && $this->courseid != SITEID ? \context_course::instance($this->courseid) : $context
+        );
 
         $widgets = [];
         $sourceinfo = [];
@@ -156,8 +163,11 @@ class dashboard implements \renderable, \templatable {
             $sourceid = (int)$w->get('sourceid');
             if (!$item['istext'] && $sourceid && !array_key_exists($sourceid, $sourceinfo)) {
                 $src = \local_reportsdash\persistent\source::get_record(['id' => $sourceid]);
-                $sourceinfo[$sourceid] = $src ? trim(html_to_text(format_text((string)$src->get('description'),
-                    FORMAT_HTML, ['context' => $context]), 0, false)) : '';
+                $sourceinfo[$sourceid] = $src ? trim(html_to_text(format_text(
+                    (string)$src->get('description'),
+                    FORMAT_HTML,
+                    ['context' => $context]
+                ), 0, false)) : '';
             }
             $note = trim((string)($config['note'] ?? ''));
             // Plain text: the template escapes it.
@@ -172,16 +182,20 @@ class dashboard implements \renderable, \templatable {
             }
             if ($canedit) {
                 $item['editurl'] = (new \moodle_url('/local/reportsdash/edit_widget.php', ['id' => $w->get('id')]))->out(false);
-                $item['deleteurl'] = (new \moodle_url('/local/reportsdash/edit_widget.php',
-                    ['id' => $w->get('id'), 'action' => 'delete']))->out(false);
+                $item['deleteurl'] = (new \moodle_url(
+                    '/local/reportsdash/edit_widget.php',
+                    ['id' => $w->get('id'), 'action' => 'delete']
+                ))->out(false);
             }
             if ($item['canexport']) {
                 $params = ['widgetid' => $w->get('id'), 'courseid' => $this->courseid] + $this->filter_params();
                 $item['exporturl'] = (new \moodle_url('/local/reportsdash/export.php', $params + ['format' => 'csv']))->out(false);
                 $item['excelurl'] = (new \moodle_url('/local/reportsdash/export.php', $params + ['format' => 'excel']))->out(false);
-                $item['detailsurl'] = (new \moodle_url('/local/reportsdash/details.php',
+                $item['detailsurl'] = (new \moodle_url(
+                    '/local/reportsdash/details.php',
                     ['widgetid' => $w->get('id')] + ($this->courseid != SITEID ? ['courseid' => $this->courseid] : [])
-                    + $this->filter_params()))->out(false);
+                    + $this->filter_params()
+                ))->out(false);
             }
             $widgets[] = $item;
         }
@@ -211,8 +225,10 @@ class dashboard implements \renderable, \templatable {
         }
         $prepareurl = '';
         if ($preparing && has_capability('moodle/site:config', \context_system::instance())) {
-            $prepareurl = (new \moodle_url('/local/reportsdash/prepare.php',
-                ['returnurl' => $this->pageurl->out_as_local_url(false)]))->out(false);
+            $prepareurl = (new \moodle_url(
+                '/local/reportsdash/prepare.php',
+                ['returnurl' => $this->pageurl->out_as_local_url(false)]
+            ))->out(false);
         }
 
         $canexportdash = $canexport && $this->showheader && !$this->onlywidget && !empty($widgets);
@@ -232,8 +248,11 @@ class dashboard implements \renderable, \templatable {
             'uniqid' => \html_writer::random_id('rd'),
             'themeclass' => $dash->get_theme() === 'light' ? '' : 'rd-themed rd-theme-' . $dash->get_theme(),
             'name' => format_string($dash->get('name'), true, ['context' => $context]),
-            'description' => $dash->get('description') ? format_text($dash->get('description'),
-                $dash->get('descriptionformat'), ['context' => $context]) : '',
+            'description' => $dash->get('description') ? format_text(
+                $dash->get('description'),
+                $dash->get('descriptionformat'),
+                ['context' => $context]
+            ) : '',
             'showheader' => $this->showheader,
             'canedit' => $canedit && $this->showheader,
             'caneditlayout' => $canedit && $this->showheader && !$this->onlywidget,

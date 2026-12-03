@@ -138,8 +138,11 @@ class schedule extends \core\persistent {
                 $day = max(1, min(28, (int)$this->get('monthday')));
                 $candidate->setDate((int)$candidate->format('Y'), (int)$candidate->format('n'), $day)->setTime($hour, 0, 0);
                 if ($candidate->getTimestamp() <= $after) {
-                    $candidate->modify('first day of next month')->setDate((int)$candidate->format('Y'),
-                        (int)$candidate->format('n'), $day)->setTime($hour, 0, 0);
+                    $candidate->modify('first day of next month')->setDate(
+                        (int)$candidate->format('Y'),
+                        (int)$candidate->format('n'),
+                        $day
+                    )->setTime($hour, 0, 0);
                 }
         }
         return $candidate->getTimestamp();

@@ -33,7 +33,6 @@ require_once($CFG->libdir . '/formslib.php');
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class reportbuilder_source_form extends \moodleform {
-
     /**
      * Reports offered.
      *
@@ -69,11 +68,19 @@ class reportbuilder_source_form extends \moodleform {
 
         $options = $this->report_options();
         if (!$options) {
-            $mform->addElement('static', 'noreports', '',
-                \html_writer::div(get_string('noreports', 'local_reportsdash'), 'alert alert-warning'));
+            $mform->addElement(
+                'static',
+                'noreports',
+                '',
+                \html_writer::div(get_string('noreports', 'local_reportsdash'), 'alert alert-warning')
+            );
         }
-        $mform->addElement('select', 'reportid', get_string('report', 'local_reportsdash'),
-            [0 => get_string('choosedots')] + $options);
+        $mform->addElement(
+            'select',
+            'reportid',
+            get_string('report', 'local_reportsdash'),
+            [0 => get_string('choosedots')] + $options
+        );
         $mform->addHelpButton('reportid', 'report', 'local_reportsdash');
         $mform->addRule('reportid', null, 'required', null, 'client');
 
@@ -81,8 +88,12 @@ class reportbuilder_source_form extends \moodleform {
         $mform->addHelpButton('shared', 'shared', 'local_reportsdash');
         $mform->setDefault('shared', 1);
 
-        $mform->addElement('duration', 'cachettl', get_string('cachettl', 'local_reportsdash'),
-            ['optional' => false, 'defaultunit' => MINSECS]);
+        $mform->addElement(
+            'duration',
+            'cachettl',
+            get_string('cachettl', 'local_reportsdash'),
+            ['optional' => false, 'defaultunit' => MINSECS]
+        );
         $mform->addHelpButton('cachettl', 'cachettl', 'local_reportsdash');
         $mform->setDefault('cachettl', 300);
 

@@ -69,8 +69,10 @@ foreach (array_merge(['period', 'startdate', 'enddate', 'filtercourse'], runner:
     }
 }
 $filters = $filterparams;
-if (!isset($filters['period']) && !isset($filters['startdate']) && !isset($filters['enddate'])
-        && !empty($dash->get_json('filters')['daterange'])) {
+if (
+    !isset($filters['period']) && !isset($filters['startdate']) && !isset($filters['enddate'])
+        && !empty($dash->get_json('filters')['daterange'])
+) {
     // Opened without a period: the dashboard's default, as on the dashboard.
     $filters['period'] = $filterparams['period'] = $dash->get_default_period();
 }
@@ -88,8 +90,10 @@ $PAGE->set_url($url);
 $PAGE->set_context($context);
 $PAGE->set_title($title . ' | ' . $dashname);
 $PAGE->set_heading($courseid != SITEID ? format_string(get_course($courseid)->fullname) : $dashname);
-$PAGE->navbar->add(get_string('dashboards', 'local_reportsdash'),
-    new moodle_url('/local/reportsdash/index.php', $courseid != SITEID ? ['courseid' => $courseid] : []));
+$PAGE->navbar->add(
+    get_string('dashboards', 'local_reportsdash'),
+    new moodle_url('/local/reportsdash/index.php', $courseid != SITEID ? ['courseid' => $courseid] : [])
+);
 $PAGE->navbar->add($dashname, $dashurl);
 $PAGE->navbar->add($title);
 
@@ -120,27 +124,39 @@ $info = trim((string)($widget->get_json('config')['note'] ?? ''));
 echo html_writer::start_div('d-flex flex-wrap align-items-center justify-content-between mb-3');
 echo html_writer::div(
     html_writer::link($dashurl, $OUTPUT->pix_icon('i/previous', '') . get_string('backtodashboard', 'local_reportsdash', $dashname))
-    . ($scope ? html_writer::span(' · ' . implode(' · ', $scope), 'text-muted') : ''), 'mb-2');
+    . ($scope ? html_writer::span(' · ' . implode(' · ', $scope), 'text-muted') : ''),
+    'mb-2'
+);
 echo html_writer::start_div('d-flex flex-wrap align-items-center');
 echo html_writer::start_tag('form', ['method' => 'get', 'action' => (new moodle_url('/local/reportsdash/details.php'))->out(false),
     'class' => 'form-inline d-flex mr-2 me-2 mb-2', 'role' => 'search']);
 foreach ($baseparams + ($sort !== '' ? ['sort' => $sort, 'dir' => $dir] : []) as $name => $value) {
     echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => $name, 'value' => $value]);
 }
-echo html_writer::label(get_string('searchrows', 'local_reportsdash'), 'rd-details-q', false, ['class' => 'sr-only visually-hidden']);
+$searchlabel = get_string('searchrows', 'local_reportsdash');
+echo html_writer::label($searchlabel, 'rd-details-q', false, ['class' => 'sr-only visually-hidden']);
 echo html_writer::empty_tag('input', ['type' => 'search', 'name' => 'q', 'id' => 'rd-details-q', 'value' => $search,
     'class' => 'form-control form-control-sm mr-1 me-1', 'placeholder' => get_string('searchrows', 'local_reportsdash')]);
 echo html_writer::tag('button', get_string('search'), ['type' => 'submit', 'class' => 'btn btn-secondary btn-sm']);
 if ($search !== '') {
-    echo html_writer::link(new moodle_url('/local/reportsdash/details.php', $baseparams), get_string('clear'),
-        ['class' => 'btn btn-link btn-sm']);
+    echo html_writer::link(
+        new moodle_url('/local/reportsdash/details.php', $baseparams),
+        get_string('clear'),
+        ['class' => 'btn btn-link btn-sm']
+    );
 }
 echo html_writer::end_tag('form');
 $download = new moodle_url('/local/reportsdash/export.php', ['widgetid' => $widgetid, 'courseid' => $courseid] + $filters);
-echo html_writer::link(new moodle_url($download, ['format' => 'csv']), get_string('downloadcsv', 'local_reportsdash'),
-    ['class' => 'btn btn-secondary btn-sm mr-2 me-2 mb-2']);
-echo html_writer::link(new moodle_url($download, ['format' => 'excel']), get_string('downloadexcel', 'local_reportsdash'),
-    ['class' => 'btn btn-secondary btn-sm mb-2']);
+echo html_writer::link(
+    new moodle_url($download, ['format' => 'csv']),
+    get_string('downloadcsv', 'local_reportsdash'),
+    ['class' => 'btn btn-secondary btn-sm mr-2 me-2 mb-2']
+);
+echo html_writer::link(
+    new moodle_url($download, ['format' => 'excel']),
+    get_string('downloadexcel', 'local_reportsdash'),
+    ['class' => 'btn btn-secondary btn-sm mb-2']
+);
 echo html_writer::end_div();
 echo html_writer::end_div();
 if ($info !== '') {
@@ -153,9 +169,12 @@ if (!$ds->columns || !$total) {
     echo $OUTPUT->notification(get_string('nomatchingrows', 'local_reportsdash', s($search)), 'info', false);
 } else {
     $a = (object)['from' => $page * $perpage + 1, 'to' => $page * $perpage + count($rows), 'total' => $found];
-    echo html_writer::tag('p', get_string('showingrows', 'local_reportsdash', $a)
+    echo html_writer::tag(
+        'p',
+        get_string('showingrows', 'local_reportsdash', $a)
         . ($found < $total ? ' ' . get_string('ofallrows', 'local_reportsdash', $total) : ''),
-        ['class' => 'small text-muted mb-1', 'aria-live' => 'polite']);
+        ['class' => 'small text-muted mb-1', 'aria-live' => 'polite']
+    );
 
     $table = new html_table();
     $table->attributes['class'] = 'generaltable table-sm rd-details';
@@ -164,12 +183,19 @@ if (!$ds->columns || !$total) {
         $name = $col['name'];
         $sorted = $sort === $name;
         $next = $sorted && $dir === 'asc' ? 'desc' : 'asc';
-        $link = html_writer::link(new moodle_url('/local/reportsdash/details.php',
-            $baseparams + array_filter(['q' => $search]) + ['sort' => $name, 'dir' => $next]), s($name),
-            ['title' => get_string('sortby') . ' ' . s($name)]);
+        $link = html_writer::link(
+            new moodle_url(
+                '/local/reportsdash/details.php',
+                $baseparams + array_filter(['q' => $search]) + ['sort' => $name, 'dir' => $next]
+            ),
+            s($name),
+            ['title' => get_string('sortby') . ' ' . s($name)]
+        );
         if ($sorted) {
-            $link .= ' ' . $OUTPUT->pix_icon($dir === 'asc' ? 't/sort_asc' : 't/sort_desc',
-                get_string($dir === 'asc' ? 'asc' : 'desc'));
+            $link .= ' ' . $OUTPUT->pix_icon(
+                $dir === 'asc' ? 't/sort_asc' : 't/sort_desc',
+                get_string($dir === 'asc' ? 'asc' : 'desc')
+            );
         }
         $cell = new html_table_cell($link);
         $cell->header = true;

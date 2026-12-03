@@ -138,7 +138,7 @@ class widget extends \core\persistent {
         }
         $dash = $this->get_dashboard();
         $id = (int)$this->get('id');
-        $layout = array_values(array_filter($dash->get_json('layout'), function($i) use ($id) {
+        $layout = array_values(array_filter($dash->get_json('layout'), function ($i) use ($id) {
             return (int)($i['widgetid'] ?? 0) !== $id;
         }));
         $dash->set_json('layout', $layout);

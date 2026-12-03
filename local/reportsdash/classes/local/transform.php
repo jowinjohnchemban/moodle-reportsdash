@@ -35,7 +35,6 @@ namespace local_reportsdash\local;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class transform {
-
     /** @var string[] */
     const AGGS = ['none', 'count', 'sum', 'avg', 'min', 'max'];
 
@@ -118,8 +117,10 @@ class transform {
         $series = $c['series'];
         if (!$series) {
             foreach ($ds->columns as $col) {
-                if ($col['name'] !== $dimension && $col['name'] !== $c['splitby']
-                        && in_array($col['type'], [dataset::TYPE_INT, dataset::TYPE_FLOAT], true)) {
+                if (
+                    $col['name'] !== $dimension && $col['name'] !== $c['splitby']
+                        && in_array($col['type'], [dataset::TYPE_INT, dataset::TYPE_FLOAT], true)
+                ) {
                     $series[] = ['column' => $col['name'], 'agg' => $bucket !== 'none' ? 'sum' : 'none', 'label' => ''];
                 }
             }
@@ -344,7 +345,7 @@ class transform {
      * @return array
      */
     protected function fill_gaps(array $result, string $bucket): array {
-        $labels = array_values(array_filter($result['labels'], function($l) {
+        $labels = array_values(array_filter($result['labels'], function ($l) {
             return $l !== '';
         }));
         if (count($labels) < 2) {
@@ -397,7 +398,7 @@ class transform {
         switch ($c['sort']) {
             case 'label_asc':
             case 'label_desc':
-                usort($order, function($a, $b) use ($result) {
+                usort($order, function ($a, $b) use ($result) {
                     return strnatcasecmp($result['labels'][$a], $result['labels'][$b]);
                 });
                 if ($c['sort'] === 'label_desc') {
@@ -406,7 +407,7 @@ class transform {
                 break;
             case 'value_asc':
             case 'value_desc':
-                usort($order, function($a, $b) use ($first) {
+                usort($order, function ($a, $b) use ($first) {
                     return ($first[$a] ?? 0) <=> ($first[$b] ?? 0);
                 });
                 if ($c['sort'] === 'value_desc') {

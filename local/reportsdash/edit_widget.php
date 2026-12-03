@@ -56,8 +56,11 @@ if ($widget && $action === 'delete') {
         redirect($viewurl, get_string('deleted'), null, \core\output\notification::NOTIFY_SUCCESS);
     }
     echo $OUTPUT->header();
-    echo $OUTPUT->confirm(get_string('confirmdeletewidget', 'local_reportsdash', format_string($widget->get('title'))),
-        new moodle_url($url, ['action' => 'delete', 'confirm' => 1, 'sesskey' => sesskey()]), $viewurl);
+    echo $OUTPUT->confirm(
+        get_string('confirmdeletewidget', 'local_reportsdash', format_string($widget->get('title'))),
+        new moodle_url($url, ['action' => 'delete', 'confirm' => 1, 'sesskey' => sesskey()]),
+        $viewurl
+    );
     echo $OUTPUT->footer();
     die();
 }

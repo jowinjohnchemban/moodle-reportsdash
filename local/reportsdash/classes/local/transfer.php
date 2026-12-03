@@ -38,7 +38,6 @@ use local_reportsdash\persistent\widget;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class transfer {
-
     /** Format name in the file. */
     const FORMAT = 'local_reportsdash_dashboard';
 
@@ -117,8 +116,10 @@ class transfer {
      */
     public static function parse(string $json): array {
         $data = json_decode($json, true);
-        if (!is_array($data) || ($data['format'] ?? '') !== self::FORMAT || !isset($data['dashboard']['name'])
-                || !is_array($data['widgets'] ?? null)) {
+        if (
+            !is_array($data) || ($data['format'] ?? '') !== self::FORMAT || !isset($data['dashboard']['name'])
+                || !is_array($data['widgets'] ?? null)
+        ) {
             throw new \moodle_exception('importinvalid', 'local_reportsdash');
         }
         if ((int)($data['version'] ?? 0) > self::VERSION) {
@@ -181,8 +182,12 @@ class transfer {
      * @param int|null $trustedowner For install(): owner of the dashboard; sources are not permission-checked.
      * @return dashboard
      */
-    protected static function create_from(array $data, \context $context, ?string $name,
-            ?int $trustedowner = null): dashboard {
+    protected static function create_from(
+        array $data,
+        \context $context,
+        ?string $name,
+        ?int $trustedowner = null
+    ): dashboard {
         global $USER;
         $sourceids = [];
         foreach ($data['sources'] ?? [] as $spec) {
@@ -213,7 +218,8 @@ class transfer {
         if (isset($settings['theme']) && !in_array($settings['theme'], dashboard::THEMES, true)) {
             unset($settings['theme']);
         }
-        if (isset($settings['period']) && (!in_array($settings['period'], runner::PERIODS, true) || $settings['period'] === 'custom')) {
+        $period = $settings['period'] ?? null;
+        if ($period !== null && (!in_array($period, runner::PERIODS, true) || $period === 'custom')) {
             unset($settings['period']);
         }
         $dash->set_json('settings', $settings);

@@ -31,7 +31,6 @@ require_once($CFG->libdir . '/formslib.php');
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class import_form extends \moodleform {
-
     /**
      * Definition.
      */
@@ -59,8 +58,13 @@ class import_form extends \moodleform {
         $mform->addElement('static', 'templatelist', '', \html_writer::tag('dl', $list, ['class' => 'small text-muted mb-0']));
         $mform->hideIf('templatelist', 'from', 'neq', 'template');
 
-        $mform->addElement('filepicker', 'importfile', get_string('importfile', 'local_reportsdash'), null,
-            ['accepted_types' => ['.json'], 'maxbytes' => 2 * 1024 * 1024]);
+        $mform->addElement(
+            'filepicker',
+            'importfile',
+            get_string('importfile', 'local_reportsdash'),
+            null,
+            ['accepted_types' => ['.json'], 'maxbytes' => 2 * 1024 * 1024]
+        );
         $mform->addHelpButton('importfile', 'importfile', 'local_reportsdash');
         $mform->hideIf('importfile', 'from', 'neq', 'file');
 

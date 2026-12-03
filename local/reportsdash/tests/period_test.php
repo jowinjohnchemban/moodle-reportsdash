@@ -30,7 +30,6 @@ use local_reportsdash\persistent\dashboard;
  * @covers     \local_reportsdash\output\dashboard
  */
 final class period_test extends \advanced_testcase {
-
     /**
      * Named periods are whole days ending today; all and custom have no range.
      */

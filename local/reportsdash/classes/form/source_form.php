@@ -31,7 +31,6 @@ require_once($CFG->libdir . '/formslib.php');
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class source_form extends \moodleform {
-
     /**
      * Definition.
      */
@@ -49,8 +48,10 @@ class source_form extends \moodleform {
         $mform->addElement('textarea', 'description', get_string('description'), ['rows' => 3, 'cols' => 60]);
         $mform->setType('description', PARAM_TEXT);
 
-        $mform->addElement('static', 'sqlwarning', '', \html_writer::div(get_string('sqlwarning', 'local_reportsdash'),
-            'alert alert-warning'));
+        $mform->addElement('static', 'sqlwarning', '', \html_writer::div(
+            get_string('sqlwarning', 'local_reportsdash'),
+            'alert alert-warning'
+        ));
         // Help to write the query with an AI assistant: the plugin's rules travel with the request.
         global $OUTPUT;
         $mform->addElement('static', 'aihelper', '', $OUTPUT->render_from_template('local_reportsdash/ai_helper', [
@@ -58,8 +59,12 @@ class source_form extends \moodleform {
             'guide' => \local_reportsdash\local\sql\ai_guide::text(),
             'guideurl' => (new \moodle_url('/local/reportsdash/aiguide.php'))->out(false),
         ]));
-        $mform->addElement('textarea', 'sql', get_string('sql', 'local_reportsdash'),
-            ['rows' => 16, 'cols' => 80, 'class' => 'text-monospace', 'spellcheck' => 'false']);
+        $mform->addElement(
+            'textarea',
+            'sql',
+            get_string('sql', 'local_reportsdash'),
+            ['rows' => 16, 'cols' => 80, 'class' => 'text-monospace', 'spellcheck' => 'false']
+        );
         $mform->setType('sql', PARAM_RAW);
         $mform->addRule('sql', null, 'required', null, 'client');
         $mform->addHelpButton('sql', 'sql', 'local_reportsdash');
@@ -68,8 +73,12 @@ class source_form extends \moodleform {
         $mform->addHelpButton('shared', 'shared', 'local_reportsdash');
         $mform->setDefault('shared', 1);
 
-        $mform->addElement('duration', 'cachettl', get_string('cachettl', 'local_reportsdash'),
-            ['optional' => false, 'defaultunit' => MINSECS]);
+        $mform->addElement(
+            'duration',
+            'cachettl',
+            get_string('cachettl', 'local_reportsdash'),
+            ['optional' => false, 'defaultunit' => MINSECS]
+        );
         $mform->addHelpButton('cachettl', 'cachettl', 'local_reportsdash');
         $mform->setDefault('cachettl', 300);
 

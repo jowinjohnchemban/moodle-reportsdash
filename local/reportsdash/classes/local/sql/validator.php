@@ -27,7 +27,6 @@ namespace local_reportsdash\local\sql;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class validator {
-
     /** @var string[] Keywords that may not appear outside string literals. */
     const BANNED_WORDS = [
         'ALTER', 'ANALYZE', 'ATTACH', 'CALL', 'COPY', 'CREATE', 'DEALLOCATE', 'DELETE', 'DETACH', 'DO', 'DROP',
@@ -117,7 +116,7 @@ class validator {
         $i = 0;
         while ($i < $len) {
             $c = $sql[$i];
-            if ($c === "'" || $c === '"' || $c === '`') {
+            if ($c === "'" || $c === '"' || $c === chr(96)) {
                 $quote = $c;
                 $out .= $quote;
                 $i++;

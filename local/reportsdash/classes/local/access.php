@@ -28,7 +28,6 @@ use local_reportsdash\persistent\source;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class access {
-
     /**
      * Can the user edit the dashboard (layout, widgets, settings)?
      *
@@ -95,8 +94,12 @@ class access {
                     }
                 }
             }
-            if ($aud->get('type') === audience::TYPE_COHORT && self::in_cohorts($userid,
-                    array_map('intval', $aud->get_json('config')['cohortids'] ?? []))) {
+            if (
+                $aud->get('type') === audience::TYPE_COHORT && self::in_cohorts(
+                    $userid,
+                    array_map('intval', $aud->get_json('config')['cohortids'] ?? [])
+                )
+            ) {
                 return true;
             }
         }

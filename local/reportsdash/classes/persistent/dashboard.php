@@ -78,7 +78,7 @@ class dashboard extends \core\persistent {
             'name' => ['type' => PARAM_TEXT],
             'description' => ['type' => PARAM_RAW, 'null' => NULL_ALLOWED, 'default' => null],
             'descriptionformat' => ['type' => PARAM_INT, 'default' => FORMAT_HTML],
-            'contextid' => ['type' => PARAM_INT, 'default' => function() {
+            'contextid' => ['type' => PARAM_INT, 'default' => function () {
                 return \context_system::instance()->id;
             }],
             'ownerid' => ['type' => PARAM_INT, 'default' => 0],
@@ -173,7 +173,7 @@ class dashboard extends \core\persistent {
                 }
             }
         }
-        usort($placed, function($a, $b) {
+        usort($placed, function ($a, $b) {
             return [$a['y'], $a['x']] <=> [$b['y'], $b['x']];
         });
         return $placed;
@@ -203,7 +203,7 @@ class dashboard extends \core\persistent {
      * @return static
      */
     public function set_widget_position(int $widgetid, array $pos) {
-        $layout = array_values(array_filter($this->get_json('layout'), function($i) use ($widgetid) {
+        $layout = array_values(array_filter($this->get_json('layout'), function ($i) use ($widgetid) {
             return (int)($i['widgetid'] ?? 0) !== $widgetid;
         }));
         $layout[] = ['widgetid' => $widgetid] + self::clamp($pos);

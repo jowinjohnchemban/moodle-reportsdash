@@ -29,7 +29,6 @@ use core_reportbuilder\local\report\column;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class reportbuilder_table extends \core_reportbuilder\table\custom_report_table_view {
-
     /**
      * Final SQL (with the report's sorting) and its parameters. Empty SQL when the report has no columns.
      *

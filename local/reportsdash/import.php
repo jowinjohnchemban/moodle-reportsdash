@@ -66,8 +66,12 @@ if ($form->is_cancelled()) {
             $name = trim((string)$data->name) !== '' ? $data->name : null;
         }
         $dash = transfer::import($import, $context, $name);
-        redirect(new moodle_url('/local/reportsdash/view.php', ['id' => $dash->get('id')]),
-            get_string('imported', 'local_reportsdash'), null, \core\output\notification::NOTIFY_SUCCESS);
+        redirect(
+            new moodle_url('/local/reportsdash/view.php', ['id' => $dash->get('id')]),
+            get_string('imported', 'local_reportsdash'),
+            null,
+            \core\output\notification::NOTIFY_SUCCESS
+        );
     } catch (moodle_exception $e) {
         $error = $e->getMessage();
     }

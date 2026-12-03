@@ -31,7 +31,6 @@ require_once($CFG->libdir . '/formslib.php');
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class dashboard_form extends \moodleform {
-
     /**
      * Cohorts the user may choose: those visible in the dashboard's context and above.
      *
@@ -73,8 +72,12 @@ class dashboard_form extends \moodleform {
         $mform->setDefault('visible', 1);
 
         if (empty($this->_customdata['courseid'])) {
-            $mform->addElement('advcheckbox', 'incourses', get_string('incourses', 'local_reportsdash'),
-                get_string('incourses_label', 'local_reportsdash'));
+            $mform->addElement(
+                'advcheckbox',
+                'incourses',
+                get_string('incourses', 'local_reportsdash'),
+                get_string('incourses_label', 'local_reportsdash')
+            );
             $mform->addHelpButton('incourses', 'incourses', 'local_reportsdash');
         }
 
@@ -119,8 +122,13 @@ class dashboard_form extends \moodleform {
         $mform->addElement('autocomplete', 'audienceroles', get_string('roles'), $roles, ['multiple' => true]);
         $mform->hideIf('audienceroles', 'audiencetype', 'neq', 'role');
 
-        $mform->addElement('autocomplete', 'audiencecohorts', get_string('cohorts', 'cohort'), $this->cohort_options(),
-            ['multiple' => true]);
+        $mform->addElement(
+            'autocomplete',
+            'audiencecohorts',
+            get_string('cohorts', 'cohort'),
+            $this->cohort_options(),
+            ['multiple' => true]
+        );
         $mform->hideIf('audiencecohorts', 'audiencetype', 'neq', 'cohort');
 
         $this->add_action_buttons(true, get_string('savechanges'));

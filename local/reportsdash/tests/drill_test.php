@@ -30,7 +30,6 @@ use local_reportsdash\persistent\source;
  * @covers     \local_reportsdash\local\runner
  */
 final class drill_test extends \advanced_testcase {
-
     /**
      * Picking a course in a chart filters a table and a number tile on the same column, not the chart itself;
      * widgets whose source lacks the column are left alone.
@@ -78,7 +77,9 @@ final class drill_test extends \advanced_testcase {
         // Values come in as text, and junk is ignored.
         $this->assertNull(runner::drill_of(['drillcol' => '', 'drillval' => 'A']));
         $this->assertNull(runner::drill_of(['drillcol' => 'course']));
-        $this->assertSame(['column' => 'course', 'value' => 'A', 'from' => 0],
-            runner::drill_of(['drillcol' => 'course', 'drillval' => 'A']));
+        $this->assertSame(
+            ['column' => 'course', 'value' => 'A', 'from' => 0],
+            runner::drill_of(['drillcol' => 'course', 'drillval' => 'A'])
+        );
     }
 }

@@ -94,8 +94,11 @@ if ($record->get('description')) {
     echo html_writer::div(format_text($record->get('description'), FORMAT_PLAIN), 'text-muted mb-3');
 }
 if (access::can_manage_source($record)) {
-    echo html_writer::div(html_writer::link(new moodle_url('/local/reportsdash/edit_source.php', ['id' => $id]),
-        get_string('editsource', 'local_reportsdash'), ['class' => 'btn btn-secondary btn-sm']), 'mb-3');
+    echo html_writer::div(html_writer::link(
+        new moodle_url('/local/reportsdash/edit_source.php', ['id' => $id]),
+        get_string('editsource', 'local_reportsdash'),
+        ['class' => 'btn btn-secondary btn-sm']
+    ), 'mb-3');
 }
 
 // Filter form.
@@ -104,20 +107,26 @@ if ($hasdate || in_array('COURSES', $used, true) || $custom) {
     echo html_writer::start_tag('form', ['method' => 'get', 'action' => $url->out_omit_querystring(),
         'class' => 'form-inline d-flex flex-wrap align-items-end mb-3']);
     echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'id', 'value' => $id]);
-    $field = function($label, $input) {
+    $field = function ($label, $input) {
         return html_writer::tag('label', $label . ' ' . $input, ['class' => 'mr-2 me-2 mb-1']);
     };
     if ($hasdate) {
-        foreach (['startdate' => get_string('filterfrom', 'local_reportsdash'),
-            'enddate' => get_string('filterto', 'local_reportsdash')] as $name => $label) {
+        foreach (
+            ['startdate' => get_string('filterfrom', 'local_reportsdash'),
+            'enddate' => get_string('filterto', 'local_reportsdash')] as $name => $label
+        ) {
             echo $field($label, html_writer::empty_tag('input', ['type' => 'date', 'name' => $name,
                 'class' => 'form-control form-control-sm', 'value' => $urlparams[$name] ?? '']));
         }
     }
     if (in_array('COURSES', $used, true)) {
-        echo $field(get_string('course'), html_writer::select(dashboard_output::course_options(), 'filtercourse',
-            $requestfilters['courses'] ?? 0, [0 => get_string('all')],
-            ['class' => 'custom-select custom-select-sm form-select-sm']));
+        echo $field(get_string('course'), html_writer::select(
+            dashboard_output::course_options(),
+            'filtercourse',
+            $requestfilters['courses'] ?? 0,
+            [0 => get_string('all')],
+            ['class' => 'custom-select custom-select-sm form-select-sm']
+        ));
     }
     foreach ($custom as $name => $value) {
         echo $field(s(ucfirst(strtolower($name))), html_writer::empty_tag('input', ['type' => 'text',
@@ -141,8 +150,11 @@ if ($error !== null) {
         }
         $buttons = [];
         foreach (['csv', 'excel', 'ods', 'json'] as $format) {
-            $buttons[] = html_writer::link(new moodle_url('/local/reportsdash/export.php', $exportparams + ['format' => $format]),
-                get_string('dataformat', 'dataformat_' . $format), ['class' => 'btn btn-secondary btn-sm mr-1 me-1']);
+            $buttons[] = html_writer::link(
+                new moodle_url('/local/reportsdash/export.php', $exportparams + ['format' => $format]),
+                get_string('dataformat', 'dataformat_' . $format),
+                ['class' => 'btn btn-secondary btn-sm mr-1 me-1']
+            );
         }
         echo html_writer::div(get_string('download') . ': ' . implode('', $buttons), 'mb-2');
     }

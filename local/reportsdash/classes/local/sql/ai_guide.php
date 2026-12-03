@@ -27,7 +27,6 @@ namespace local_reportsdash\local\sql;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class ai_guide {
-
     /** Path of the guide, from the plugin's folder. */
     const FILE = '/ai/sql_guide.md';
 
@@ -67,7 +66,7 @@ class ai_guide {
      * @return string[]
      */
     public static function examples(): array {
-        preg_match_all('/```sql\R(.*?)```/s', self::text(), $m);
+        preg_match_all('/\x60{3}sql\R(.*?)\x60{3}/s', self::text(), $m);
         return $m[1];
     }
 }

@@ -35,7 +35,6 @@ use local_reportsdash\persistent\widget;
  * @covers     \local_reportsdash\external\get_widget_data
  */
 final class runner_test extends \advanced_testcase {
-
     /**
      * A source counting enrolments per course, a dashboard and a bar chart widget.
      *

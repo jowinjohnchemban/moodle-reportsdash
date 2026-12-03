@@ -55,7 +55,7 @@ class source extends \core\persistent {
             'description' => ['type' => PARAM_RAW, 'null' => NULL_ALLOWED, 'default' => null],
             'type' => ['type' => PARAM_ALPHA, 'default' => self::TYPE_SQL, 'choices' => self::TYPES],
             'config' => ['type' => PARAM_RAW, 'null' => NULL_ALLOWED, 'default' => null],
-            'contextid' => ['type' => PARAM_INT, 'default' => function() {
+            'contextid' => ['type' => PARAM_INT, 'default' => function () {
                 return \context_system::instance()->id;
             }],
             'ownerid' => ['type' => PARAM_INT, 'default' => 0],

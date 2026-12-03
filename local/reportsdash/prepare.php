@@ -61,7 +61,7 @@ if (!stats::available()) {
     // One step of the bar per day summarised.
     $total = max(1, stats::days_to_build());
     $bar = new progress_bar('local_reportsdash_prepare', 500, true);
-    $trace = new class($bar, $total) extends progress_trace {
+    $trace = new class ($bar, $total) extends progress_trace {
         /** @var progress_bar */
         protected $bar;
         /** @var int */

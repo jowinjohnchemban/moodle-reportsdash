@@ -31,7 +31,6 @@ require_once($CFG->libdir . '/formslib.php');
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class builtin_source_form extends \moodleform {
-
     /**
      * Definition.
      */
@@ -44,8 +43,12 @@ class builtin_source_form extends \moodleform {
         $mform->setType('type', PARAM_ALPHA);
 
         $options = registry::options();
-        $mform->addElement('selectgroups', 'report', get_string('builtinreport', 'local_reportsdash'),
-            ['' => ['' => get_string('choosedots')]] + $options);
+        $mform->addElement(
+            'selectgroups',
+            'report',
+            get_string('builtinreport', 'local_reportsdash'),
+            ['' => ['' => get_string('choosedots')]] + $options
+        );
         $mform->addHelpButton('report', 'builtinreport', 'local_reportsdash');
         $mform->addRule('report', null, 'required', null, 'client');
 
@@ -69,8 +72,12 @@ class builtin_source_form extends \moodleform {
         $mform->addHelpButton('shared', 'shared', 'local_reportsdash');
         $mform->setDefault('shared', 1);
 
-        $mform->addElement('duration', 'cachettl', get_string('cachettl', 'local_reportsdash'),
-            ['optional' => false, 'defaultunit' => MINSECS]);
+        $mform->addElement(
+            'duration',
+            'cachettl',
+            get_string('cachettl', 'local_reportsdash'),
+            ['optional' => false, 'defaultunit' => MINSECS]
+        );
         $mform->addHelpButton('cachettl', 'cachettl', 'local_reportsdash');
         $mform->setDefault('cachettl', registry::DEFAULT_TTL);
 

@@ -30,7 +30,6 @@ use local_reportsdash\persistent\source;
  * @covers     \local_reportsdash\local\sql\ai_guide
  */
 final class ai_guide_test extends \advanced_testcase {
-
     /**
      * The site's version, database and row cap are filled in; the requirement ends the prompt.
      */
@@ -52,8 +51,11 @@ final class ai_guide_test extends \advanced_testcase {
         $this->resetAfterTest();
         $this->setAdminUser();
         $course = $this->getDataGenerator()->create_course(['enablecompletion' => 1]);
-        $this->getDataGenerator()->enrol_user($this->getDataGenerator()->create_user(['department' => 'Sales'])->id,
-            $course->id, 'student');
+        $this->getDataGenerator()->enrol_user(
+            $this->getDataGenerator()->create_user(['department' => 'Sales'])->id,
+            $course->id,
+            'student'
+        );
 
         $examples = ai_guide::examples();
         $this->assertGreaterThanOrEqual(5, count($examples));

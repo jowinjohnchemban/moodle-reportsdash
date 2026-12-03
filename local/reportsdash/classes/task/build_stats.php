@@ -27,7 +27,6 @@ use local_reportsdash\local\stats;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class build_stats extends \core\task\scheduled_task {
-
     /** Days done per run, so a long backlog is spread over several nights. */
     const MAX_DAYS = 62;
 

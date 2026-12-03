@@ -30,7 +30,6 @@ use local_reportsdash\persistent\audience;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class defaults {
-
     /** Template => who sees it (role archetypes, or 'all') and whether it is offered in every course. */
     const DASHBOARDS = [
         'site_overview' => ['audience' => ['manager'], 'incourses' => false],
@@ -53,8 +52,12 @@ class defaults {
             if (in_array($key, $done, true) || !isset($templates[$key])) {
                 continue;
             }
-            $dash = transfer::install($templates[$key]['data'], \context_system::instance(), $templates[$key]['name'],
-                $admin ? (int)$admin->id : 0);
+            $dash = transfer::install(
+                $templates[$key]['data'],
+                \context_system::instance(),
+                $templates[$key]['name'],
+                $admin ? (int)$admin->id : 0
+            );
             if ($spec['incourses']) {
                 $dash->set_json('settings', ['incourses' => 1] + $dash->get_json('settings'));
                 $dash->update();
@@ -64,8 +67,10 @@ class defaults {
             } else {
                 [$in, $params] = $DB->get_in_or_equal($spec['audience']);
                 $aud = new audience(0, (object)['dashid' => $dash->get('id'), 'type' => audience::TYPE_ROLE]);
-                $aud->set_json('config', ['roleids' => array_map('intval',
-                    array_values($DB->get_fieldset_select('role', 'id', "archetype $in", $params)))]);
+                $aud->set_json('config', ['roleids' => array_map(
+                    'intval',
+                    array_values($DB->get_fieldset_select('role', 'id', "archetype $in", $params))
+                )]);
                 $aud->create();
             }
             $done[] = $key;

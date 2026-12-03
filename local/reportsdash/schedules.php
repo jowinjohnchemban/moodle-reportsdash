@@ -69,16 +69,23 @@ if ($record && $action === 'delete') {
         redirect($url, get_string('deleted'), null, \core\output\notification::NOTIFY_SUCCESS);
     }
     echo $OUTPUT->header();
-    echo $OUTPUT->confirm(get_string('confirmdeleteschedule', 'local_reportsdash'),
-        new moodle_url($url, ['id' => $id, 'action' => 'delete', 'confirm' => 1, 'sesskey' => sesskey()]), $url);
+    echo $OUTPUT->confirm(
+        get_string('confirmdeleteschedule', 'local_reportsdash'),
+        new moodle_url($url, ['id' => $id, 'action' => 'delete', 'confirm' => 1, 'sesskey' => sesskey()]),
+        $url
+    );
     echo $OUTPUT->footer();
     die();
 }
 
 if ($record && $action === 'sendnow' && confirm_sesskey()) {
     $count = scheduler::send($record, time());
-    redirect($url, get_string('emailssent', 'local_reportsdash', $count), null,
-        \core\output\notification::NOTIFY_SUCCESS);
+    redirect(
+        $url,
+        get_string('emailssent', 'local_reportsdash', $count),
+        null,
+        \core\output\notification::NOTIFY_SUCCESS
+    );
 }
 
 if ($record || $action === 'add') {
@@ -140,10 +147,14 @@ if ($schedules) {
         $sid = $s->get('id');
         $actions = [
             $OUTPUT->action_icon(new moodle_url($url, ['id' => $sid]), new pix_icon('t/edit', get_string('edit'))),
-            $OUTPUT->action_icon(new moodle_url($url, ['id' => $sid, 'action' => 'sendnow', 'sesskey' => sesskey()]),
-                new pix_icon('t/email', get_string('sendnow', 'local_reportsdash'))),
-            $OUTPUT->action_icon(new moodle_url($url, ['id' => $sid, 'action' => 'delete']),
-                new pix_icon('t/delete', get_string('delete'))),
+            $OUTPUT->action_icon(
+                new moodle_url($url, ['id' => $sid, 'action' => 'sendnow', 'sesskey' => sesskey()]),
+                new pix_icon('t/email', get_string('sendnow', 'local_reportsdash'))
+            ),
+            $OUTPUT->action_icon(
+                new moodle_url($url, ['id' => $sid, 'action' => 'delete']),
+                new pix_icon('t/delete', get_string('delete'))
+            ),
         ];
         $table->data[] = [
             s(implode(', ', $names)),

@@ -30,7 +30,6 @@ use local_reportsdash\persistent\widget;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class widget_form extends \core_form\dynamic_form {
-
     /** @var array|null [dashboard, widget|null], loaded once. */
     protected $target = null;
 
@@ -41,8 +40,10 @@ class widget_form extends \core_form\dynamic_form {
      */
     protected function get_target(): array {
         if ($this->target === null) {
-            $this->target = widget_editor::load($this->optional_param('id', 0, PARAM_INT),
-                $this->optional_param('dashid', 0, PARAM_INT));
+            $this->target = widget_editor::load(
+                $this->optional_param('id', 0, PARAM_INT),
+                $this->optional_param('dashid', 0, PARAM_INT)
+            );
         }
         return $this->target;
     }
@@ -74,7 +75,7 @@ class widget_form extends \core_form\dynamic_form {
         $mform = $this->_form;
         [, $widget] = $this->get_target();
         $sources = widget_editor::sources_for($widget);
-        $s = function($key) {
+        $s = function ($key) {
             return get_string($key, 'local_reportsdash');
         };
 
@@ -109,13 +110,18 @@ class widget_form extends \core_form\dynamic_form {
                 \html_writer::div('', 'rd-preview-columns small mb-2', ['data-region' => 'rd-columns']) .
                 \html_writer::div('', 'rd-preview-body', ['data-region' => 'rd-preview']),
                 'rd-preview local-reportsdash card card-body p-2 mb-3',
-                ['aria-live' => 'polite', 'aria-label' => $s('preview')]));
+                ['aria-live' => 'polite', 'aria-label' => $s('preview')]
+            ));
         } else {
             $sourceid = $this->optional_param('sourceid', $widget ? (int)$widget->get('sourceid') : 0, PARAM_INT);
             $columns = $sourceid ? array_column(widget_editor::columns_of($sourceid, $this->sample_courseid()), 'name') : [];
             if ($columns) {
-                $mform->addElement('static', 'columnlist', $s('availablecolumns'),
-                    \html_writer::tag('code', s(implode(', ', $columns))));
+                $mform->addElement(
+                    'static',
+                    'columnlist',
+                    $s('availablecolumns'),
+                    \html_writer::tag('code', s(implode(', ', $columns)))
+                );
                 $mform->hideIf('columnlist', 'type', 'eq', 'text');
             }
         }
@@ -303,8 +309,10 @@ class widget_form extends \core_form\dynamic_form {
      */
     protected function get_page_url_for_dynamic_submission(): \moodle_url {
         [$dash, $widget] = $this->get_target();
-        return new \moodle_url('/local/reportsdash/edit_widget.php',
-            $widget ? ['id' => $widget->get('id')] : ['dashid' => $dash->get('id')]);
+        return new \moodle_url(
+            '/local/reportsdash/edit_widget.php',
+            $widget ? ['id' => $widget->get('id')] : ['dashid' => $dash->get('id')]
+        );
     }
 
     /**

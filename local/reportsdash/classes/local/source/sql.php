@@ -31,7 +31,6 @@ use local_reportsdash\local\sql\validator;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class sql extends base {
-
     /**
      * Final SQL and parameters.
      *

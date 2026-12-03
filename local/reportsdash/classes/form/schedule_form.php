@@ -34,7 +34,6 @@ require_once($CFG->libdir . '/formslib.php');
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class schedule_form extends \moodleform {
-
     /**
      * Definition.
      */
@@ -54,13 +53,18 @@ class schedule_form extends \moodleform {
                 $options[$user->id] = fullname($user);
             }
             \core_collator::asort($options);
-            $mform->addElement('autocomplete', 'recipients', get_string('recipients', 'local_reportsdash'), $options,
-                ['multiple' => true]);
+            $mform->addElement(
+                'autocomplete',
+                'recipients',
+                get_string('recipients', 'local_reportsdash'),
+                $options,
+                ['multiple' => true]
+            );
         } else {
             $mform->addElement('autocomplete', 'recipients', get_string('recipients', 'local_reportsdash'), [], [
                 'multiple' => true,
                 'ajax' => 'core_user/form_user_selector',
-                'valuehtmlcallback' => function($userid) {
+                'valuehtmlcallback' => function ($userid) {
                     global $DB;
                     $user = $DB->get_record('user', ['id' => (int)$userid, 'deleted' => 0]);
                     return $user ? s(fullname($user)) : false;
@@ -79,15 +83,19 @@ class schedule_form extends \moodleform {
 
         $days = [];
         foreach ([1, 2, 3, 4, 5, 6, 0] as $d) {
-            $days[$d] = get_string(['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][$d],
-                'calendar');
+            $days[$d] = get_string(
+                ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][$d],
+                'calendar'
+            );
         }
         $mform->addElement('select', 'weekday', get_string('weekday', 'local_reportsdash'), $days);
         $mform->setDefault('weekday', 1);
         $mform->hideIf('weekday', 'frequency', 'neq', 'weekly');
 
-        $mform->addElement('select', 'monthday', get_string('monthday', 'local_reportsdash'), array_combine(range(1, 28),
-            range(1, 28)));
+        $mform->addElement('select', 'monthday', get_string('monthday', 'local_reportsdash'), array_combine(
+            range(1, 28),
+            range(1, 28)
+        ));
         $mform->hideIf('monthday', 'frequency', 'neq', 'monthly');
 
         $hours = [];

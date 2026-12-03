@@ -30,7 +30,6 @@ use local_reportsdash\local\dataset;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 abstract class report {
-
     /**
      * Short key, stored in the source's config. The class name by default.
      *

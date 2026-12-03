@@ -28,7 +28,6 @@ use local_reportsdash\local\widget_editor;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class preview_widget extends base {
-
     /**
      * Parameters.
      *

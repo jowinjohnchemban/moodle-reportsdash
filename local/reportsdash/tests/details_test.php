@@ -28,7 +28,6 @@ use local_reportsdash\local\runner;
  * @covers     \local_reportsdash\local\runner
  */
 final class details_test extends \advanced_testcase {
-
     /**
      * Rows of courses with a number and an empty cell.
      *

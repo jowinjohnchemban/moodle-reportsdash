@@ -28,7 +28,6 @@ use local_reportsdash\local\stats;
  * @covers     \local_reportsdash\privacy\provider
  */
 final class stats_test extends \advanced_testcase {
-
     /**
      * A row in the standard log.
      *
@@ -78,7 +77,7 @@ final class stats_test extends \advanced_testcase {
         $this->assertSame(1, stats::build($now));
         $this->assertSame(0, stats::build($now), 'Days already done are not redone');
 
-        $get = function($userid, $courseid) use ($DB, $day) {
+        $get = function ($userid, $courseid) use ($DB, $day) {
             return $DB->get_record(stats::TABLE, ['day' => $day, 'userid' => $userid, 'courseid' => $courseid]);
         };
         // The gap from 400 to 1000 counts towards course 1, where the user was.

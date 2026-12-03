@@ -29,7 +29,6 @@ use local_reportsdash\local\sql\validator;
  * @covers     \local_reportsdash\local\sql\placeholders
  */
 final class sql_test extends \basic_testcase {
-
     /**
      * Queries that must be accepted.
      *
@@ -94,8 +93,10 @@ final class sql_test extends \basic_testcase {
      * Placeholders become parameters; filter clauses appear only when the filter has a value.
      */
     public function test_placeholders(): void {
-        $p = new placeholders(['courseid' => 5, 'userid' => 7, 'wwwroot' => 'https://x'],
-            ['courses' => 3, 'starttime' => 100, 'name' => '', 'tags' => [1, 2]]);
+        $p = new placeholders(
+            ['courseid' => 5, 'userid' => 7, 'wwwroot' => 'https://x'],
+            ['courses' => 3, 'starttime' => 100, 'name' => '', 'tags' => [1, 2]]
+        );
         [$sql, $params] = $p->apply('SELECT %%WWWROOT%% FROM {c} c WHERE c.id = %%COURSEID%% AND u = %%USERID%%'
             . ' %%FILTER_COURSES:c.id%% %%FILTER_STARTTIME:l.time%% %%FILTER_NAME:c.name:LIKE%% %%FILTER_TAGS:t.id%%');
         $this->assertStringContainsString('AND c.id = :rdp4', $sql);
@@ -118,7 +119,9 @@ final class sql_test extends \basic_testcase {
      * Used filters are discovered from the SQL.
      */
     public function test_used_filters(): void {
-        $this->assertSame(['COURSES', 'DATERANGE'],
-            placeholders::used_filters('%%FILTER_COURSES:c.id%% AND t > %%STARTTIME%%'));
+        $this->assertSame(
+            ['COURSES', 'DATERANGE'],
+            placeholders::used_filters('%%FILTER_COURSES:c.id%% AND t > %%STARTTIME%%')
+        );
     }
 }

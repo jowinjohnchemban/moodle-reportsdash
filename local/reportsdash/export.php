@@ -94,12 +94,17 @@ foreach ($ds->columns as $col) {
     }
 }
 
-\core\dataformat::download_data(clean_filename($filename), $format, $columns, new ArrayIterator($ds->rows),
-    function($row) use ($timestamps) {
+\core\dataformat::download_data(
+    clean_filename($filename),
+    $format,
+    $columns,
+    new ArrayIterator($ds->rows),
+    function ($row) use ($timestamps) {
         foreach ($timestamps as $name) {
             if (!empty($row[$name])) {
                 $row[$name] = userdate($row[$name], get_string('strftimedatetimeshort', 'core_langconfig'));
             }
         }
         return $row;
-    });
+    }
+);

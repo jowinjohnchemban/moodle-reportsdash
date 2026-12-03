@@ -28,7 +28,6 @@ use local_reportsdash\persistent\widget;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class widget_editor {
-
     /**
      * Dashboard and widget for a request: an existing widget by id, or a new one on a dashboard.
      *
@@ -55,8 +54,12 @@ class widget_editor {
      */
     public static function require_edit(dashboard $dash) {
         if (!access::can_edit_dashboard($dash)) {
-            throw new \required_capability_exception($dash->get_context(), 'local/reportsdash:managedashboards',
-                'nopermissions', '');
+            throw new \required_capability_exception(
+                $dash->get_context(),
+                'local/reportsdash:managedashboards',
+                'nopermissions',
+                ''
+            );
         }
     }
 
@@ -128,7 +131,7 @@ class widget_editor {
      * @return array
      */
     public static function config_from_data($data): array {
-        $f = function(string $name, $default) use ($data) {
+        $f = function (string $name, $default) use ($data) {
             return self::field($data, $name, $default);
         };
         $text = $f('text_editor', ['text' => '', 'format' => FORMAT_HTML]);

@@ -29,7 +29,6 @@ use local_reportsdash\local\transform;
  * @covers     \local_reportsdash\local\dataset
  */
 final class transform_test extends \basic_testcase {
-
     /**
      * Six rows over four days (one empty), two courses.
      *

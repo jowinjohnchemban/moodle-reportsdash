@@ -32,7 +32,6 @@ use local_reportsdash\local\dataset;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class reportbuilder extends base {
-
     /**
      * Is Report builder available on this site?
      *
@@ -201,8 +200,10 @@ class reportbuilder extends base {
      */
     protected function value(column $column, ?string $alias, ?string $type, array $raw) {
         $rawvalue = $alias !== null && array_key_exists($alias, $raw) ? $raw[$alias] : null;
-        if ($type === dataset::TYPE_TIMESTAMP || $type === dataset::TYPE_INT || $type === dataset::TYPE_FLOAT
-                || ($type === null && is_numeric($rawvalue))) {
+        if (
+            $type === dataset::TYPE_TIMESTAMP || $type === dataset::TYPE_INT || $type === dataset::TYPE_FLOAT
+                || ($type === null && is_numeric($rawvalue))
+        ) {
             if ($rawvalue === null || $rawvalue === '') {
                 return null;
             }

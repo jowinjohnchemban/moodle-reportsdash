@@ -38,10 +38,9 @@ use core_privacy\local\request\writer;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class provider implements
-        \core_privacy\local\metadata\provider,
-        \core_privacy\local\request\plugin\provider,
-        \core_privacy\local\request\core_userlist_provider {
-
+    \core_privacy\local\metadata\provider,
+    \core_privacy\local\request\core_userlist_provider,
+    \core_privacy\local\request\plugin\provider {
     /** @var string[] Tables that carry ownerid. */
     const OWNED = ['local_reportsdash_dash', 'local_reportsdash_source'];
 
@@ -100,24 +99,25 @@ class provider implements
     public static function get_contexts_for_userid(int $userid): contextlist {
         $list = new contextlist();
         foreach (['local_reportsdash_dash', 'local_reportsdash_source'] as $table) {
-            $list->add_from_sql("SELECT contextid FROM {{$table}} WHERE ownerid = :o OR usermodified = :m",
-                ['o' => $userid, 'm' => $userid]);
+            $sql = "SELECT contextid FROM {{$table}} WHERE ownerid = :o OR usermodified = :m";
+            $list->add_from_sql($sql, ['o' => $userid, 'm' => $userid]);
         }
-        $list->add_from_sql("SELECT d.contextid FROM {local_reportsdash_dash} d
-                               JOIN {local_reportsdash_widget} w ON w.dashid = d.id
-                              WHERE w.usermodified = :m", ['m' => $userid]);
+        $sql = "SELECT d.contextid FROM {local_reportsdash_dash} d
+                  JOIN {local_reportsdash_widget} w ON w.dashid = d.id
+                 WHERE w.usermodified = :m";
+        $list->add_from_sql($sql, ['m' => $userid]);
         foreach (self::schedules_of($userid) as $schedule) {
-            $list->add_from_sql("SELECT contextid FROM {local_reportsdash_dash} WHERE id = :d",
-                ['d' => $schedule->dashid]);
+            $sql = "SELECT contextid FROM {local_reportsdash_dash} WHERE id = :d";
+            $list->add_from_sql($sql, ['d' => $schedule->dashid]);
         }
-        $list->add_from_sql("SELECT ctx.id FROM {context} ctx
-                               JOIN {local_reportsdash_stat_daily} s ON s.courseid = ctx.instanceid AND ctx.contextlevel = :lvl
-                              WHERE s.userid = :u AND s.courseid <> :site",
-            ['lvl' => CONTEXT_COURSE, 'u' => $userid, 'site' => SITEID]);
-        $list->add_from_sql("SELECT ctx.id FROM {context} ctx
-                              WHERE ctx.contextlevel = :lvl AND EXISTS (SELECT 1 FROM {local_reportsdash_stat_daily} s
-                                    WHERE s.userid = :u AND (s.courseid = 0 OR s.courseid = :site))",
-            ['lvl' => CONTEXT_SYSTEM, 'u' => $userid, 'site' => SITEID]);
+        $sql = "SELECT ctx.id FROM {context} ctx
+                  JOIN {local_reportsdash_stat_daily} s ON s.courseid = ctx.instanceid AND ctx.contextlevel = :lvl
+                 WHERE s.userid = :u AND s.courseid <> :site";
+        $list->add_from_sql($sql, ['lvl' => CONTEXT_COURSE, 'u' => $userid, 'site' => SITEID]);
+        $sql = "SELECT ctx.id FROM {context} ctx
+                 WHERE ctx.contextlevel = :lvl AND EXISTS (SELECT 1 FROM {local_reportsdash_stat_daily} s
+                       WHERE s.userid = :u AND (s.courseid = 0 OR s.courseid = :site))";
+        $list->add_from_sql($sql, ['lvl' => CONTEXT_SYSTEM, 'u' => $userid, 'site' => SITEID]);
         return $list;
     }
 
@@ -133,13 +133,16 @@ class provider implements
             $userlist->add_from_sql('ownerid', "SELECT ownerid FROM {{$table}} WHERE contextid = :c", ['c' => $ctx]);
             $userlist->add_from_sql('usermodified', "SELECT usermodified FROM {{$table}} WHERE contextid = :c", ['c' => $ctx]);
         }
-        $userlist->add_from_sql('usermodified', "SELECT w.usermodified FROM {local_reportsdash_widget} w
-                JOIN {local_reportsdash_dash} d ON d.id = w.dashid WHERE d.contextid = :c", ['c' => $ctx]);
-        $userlist->add_from_sql('userid', "SELECT s.userid FROM {local_reportsdash_schedule} s
-                JOIN {local_reportsdash_dash} d ON d.id = s.dashid WHERE d.contextid = :c", ['c' => $ctx]);
+        $sql = "SELECT w.usermodified FROM {local_reportsdash_widget} w
+                  JOIN {local_reportsdash_dash} d ON d.id = w.dashid WHERE d.contextid = :c";
+        $userlist->add_from_sql('usermodified', $sql, ['c' => $ctx]);
+        $sql = "SELECT s.userid FROM {local_reportsdash_schedule} s
+                  JOIN {local_reportsdash_dash} d ON d.id = s.dashid WHERE d.contextid = :c";
+        $userlist->add_from_sql('userid', $sql, ['c' => $ctx]);
         $ids = [];
-        foreach ($DB->get_records_sql("SELECT s.id, s.recipients FROM {local_reportsdash_schedule} s
-                JOIN {local_reportsdash_dash} d ON d.id = s.dashid WHERE d.contextid = :c", ['c' => $ctx]) as $s) {
+        $sql = "SELECT s.id, s.recipients FROM {local_reportsdash_schedule} s
+                  JOIN {local_reportsdash_dash} d ON d.id = s.dashid WHERE d.contextid = :c";
+        foreach ($DB->get_records_sql($sql, ['c' => $ctx]) as $s) {
             $ids = array_merge($ids, self::recipient_ids($s->recipients));
         }
         $userlist->add_users(array_unique($ids));
@@ -169,8 +172,8 @@ class provider implements
     protected static function schedules_of(int $userid): array {
         global $DB;
         $out = [];
-        foreach ($DB->get_records('local_reportsdash_schedule', null, 'id', 'id, dashid, userid, recipients, frequency')
-                as $s) {
+        $fields = 'id, dashid, userid, recipients, frequency';
+        foreach ($DB->get_records('local_reportsdash_schedule', null, 'id', $fields) as $s) {
             if ((int)$s->userid === $userid || in_array($userid, self::recipient_ids($s->recipients), true)) {
                 $out[$s->id] = $s;
             }
@@ -232,8 +235,13 @@ class provider implements
         $userid = $contextlist->get_user()->id;
         foreach ($contextlist->get_contexts() as $context) {
             foreach (['local_reportsdash_dash' => 'dashboards', 'local_reportsdash_source' => 'sources'] as $table => $key) {
-                $records = $DB->get_records_select($table, 'contextid = :c AND (ownerid = :o OR usermodified = :m)',
-                    ['c' => $context->id, 'o' => $userid, 'm' => $userid], 'id', 'id, name, ownerid, timemodified');
+                $records = $DB->get_records_select(
+                    $table,
+                    'contextid = :c AND (ownerid = :o OR usermodified = :m)',
+                    ['c' => $context->id, 'o' => $userid, 'm' => $userid],
+                    'id',
+                    'id, name, ownerid, timemodified'
+                );
                 if (!$records) {
                     continue;
                 }
@@ -268,8 +276,13 @@ class provider implements
             if (!$where) {
                 continue;
             }
-            $rows = $DB->get_records_select('local_reportsdash_stat_daily', "userid = :statuser AND {$where}",
-                $params + ['statuser' => $userid], 'day, courseid', 'id, day, events, timespent');
+            $rows = $DB->get_records_select(
+                'local_reportsdash_stat_daily',
+                "userid = :statuser AND {$where}",
+                $params + ['statuser' => $userid],
+                'day, courseid',
+                'id, day, events, timespent'
+            );
             if ($rows) {
                 $data = [];
                 foreach ($rows as $r) {
@@ -327,8 +340,11 @@ class provider implements
         foreach ($contextlist->get_contexts() as $context) {
             [$where, $params] = self::stat_where($context);
             if ($where) {
-                $DB->delete_records_select('local_reportsdash_stat_daily', "userid = :statuser AND {$where}",
-                    $params + ['statuser' => $userid]);
+                $DB->delete_records_select(
+                    'local_reportsdash_stat_daily',
+                    "userid = :statuser AND {$where}",
+                    $params + ['statuser' => $userid]
+                );
             }
         }
     }
@@ -342,8 +358,12 @@ class provider implements
         global $DB;
         $userids = $userlist->get_userids();
         self::clear_users($userids);
-        self::remove_from_schedules($userids, array_map('intval', $DB->get_fieldset_select('local_reportsdash_dash', 'id',
-            'contextid = :c', ['c' => $userlist->get_context()->id])));
+        self::remove_from_schedules($userids, array_map('intval', $DB->get_fieldset_select(
+            'local_reportsdash_dash',
+            'id',
+            'contextid = :c',
+            ['c' => $userlist->get_context()->id]
+        )));
         [$where, $params] = self::stat_where($userlist->get_context());
         if ($where && $userids) {
             [$in, $inparams] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED, 'statu');

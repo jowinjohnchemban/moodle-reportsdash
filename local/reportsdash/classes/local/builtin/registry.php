@@ -26,7 +26,6 @@ use local_reportsdash\persistent\source;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class registry {
-
     /** @var string[] Report classes, in the order they are listed. */
     const REPORTS = [
         daily_activity::class,

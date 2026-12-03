@@ -74,8 +74,11 @@ if ($dash && $action === 'delete') {
         redirect($indexurl, get_string('deleted'), null, \core\output\notification::NOTIFY_SUCCESS);
     }
     echo $OUTPUT->header();
-    echo $OUTPUT->confirm(get_string('confirmdeletedashboard', 'local_reportsdash', format_string($dash->get('name'))),
-        new moodle_url($url, ['action' => 'delete', 'confirm' => 1, 'sesskey' => sesskey()]), $indexurl);
+    echo $OUTPUT->confirm(
+        get_string('confirmdeletedashboard', 'local_reportsdash', format_string($dash->get('name'))),
+        new moodle_url($url, ['action' => 'delete', 'confirm' => 1, 'sesskey' => sesskey()]),
+        $indexurl
+    );
     echo $OUTPUT->footer();
     die();
 }
@@ -145,8 +148,12 @@ if ($form->is_cancelled()) {
     }
     $transaction->allow_commit();
 
-    redirect(new moodle_url('/local/reportsdash/view.php', ['id' => $dash->get('id')]),
-        get_string('changessaved'), null, \core\output\notification::NOTIFY_SUCCESS);
+    redirect(
+        new moodle_url('/local/reportsdash/view.php', ['id' => $dash->get('id')]),
+        get_string('changessaved'),
+        null,
+        \core\output\notification::NOTIFY_SUCCESS
+    );
 }
 
 echo $OUTPUT->header();

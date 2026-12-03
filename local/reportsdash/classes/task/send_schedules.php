@@ -26,7 +26,6 @@ use local_reportsdash\local\scheduler;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class send_schedules extends \core\task\scheduled_task {
-
     /**
      * Name.
      *

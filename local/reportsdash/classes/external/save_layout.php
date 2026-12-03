@@ -27,7 +27,6 @@ use local_reportsdash\persistent\dashboard;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class save_layout extends base {
-
     /**
      * Parameters.
      *

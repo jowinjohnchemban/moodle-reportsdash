@@ -34,7 +34,6 @@ use local_reportsdash\persistent\source;
  * @covers     \local_reportsdash\persistent\schedule
  */
 final class schedule_test extends \advanced_testcase {
-
     /**
      * A dashboard everyone may view, with a number tile counting the viewer's own courses and a table.
      *
@@ -128,7 +127,10 @@ final class schedule_test extends \advanced_testcase {
         $this->setUser($viewer);
         $this->assertArrayNotHasKey('attachment', scheduler::build($s, $dash, SITEID, $context, time()));
         $this->assertStringContainsString('Mine1', scheduler::csv(
-            \local_reportsdash\persistent\widget::get_record(['dashid' => $dash->get('id'), 'type' => 'table']), SITEID, []));
+            \local_reportsdash\persistent\widget::get_record(['dashid' => $dash->get('id'), 'type' => 'table']),
+            SITEID,
+            []
+        ));
     }
 
     /**
@@ -171,8 +173,11 @@ final class schedule_test extends \advanced_testcase {
 
         $contexts = privacy\provider::get_contexts_for_userid($user->id)->get_contextids();
         $this->assertContains((string)\context_system::instance()->id, array_map('strval', $contexts));
-        $list = new \core_privacy\local\request\approved_contextlist($user, 'local_reportsdash',
-            [\context_system::instance()->id]);
+        $list = new \core_privacy\local\request\approved_contextlist(
+            $user,
+            'local_reportsdash',
+            [\context_system::instance()->id]
+        );
         privacy\provider::delete_data_for_user($list);
         $this->assertSame([(int)get_admin()->id], (new schedule($s->get('id')))->get_recipient_ids());
     }
