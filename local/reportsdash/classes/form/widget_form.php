@@ -250,13 +250,15 @@ class widget_form extends \core_form\dynamic_form {
         // Check column names against a sample of the chosen source (skipped when it returns no rows).
         $columns = array_column(widget_editor::columns_of((int)$data['sourceid'], $this->sample_courseid()), 'name');
         if ($columns) {
-            $check = ['dimension' => $data['dimension'], 'splitby' => $data['splitby'], 'kpicolumn' => $data['kpicolumn']];
-            foreach (self::parse_series((string)$data['series']) as $series) {
+            // Fields hidden for the chosen widget type are not sent by the browser.
+            $check = ['dimension', 'splitby', 'kpicolumn'];
+            foreach (self::parse_series((string)($data['series'] ?? '')) as $series) {
                 if (!in_array($series['column'], $columns, true)) {
                     $errors['series'] = get_string('unknowncolumn', 'local_reportsdash', $series['column']);
                 }
             }
-            foreach ($check as $field => $value) {
+            foreach ($check as $field) {
+                $value = trim((string)($data[$field] ?? ''));
                 if ($value !== '' && !in_array($value, $columns, true)) {
                     $errors[$field] = get_string('unknowncolumn', 'local_reportsdash', $value);
                 }
