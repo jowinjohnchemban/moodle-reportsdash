@@ -85,6 +85,17 @@ class dashboard_form extends \moodleform {
         $mform->addGroup($filters, 'filters', get_string('globalfilters', 'local_reportsdash'), '&nbsp;', true);
         $mform->addHelpButton('filters', 'globalfilters', 'local_reportsdash');
 
+        $periods = [];
+        foreach (\local_reportsdash\local\runner::PERIODS as $period) {
+            if ($period !== 'custom') {
+                $periods[$period] = get_string('period_' . $period, 'local_reportsdash');
+            }
+        }
+        $mform->addElement('select', 'period', get_string('defaultperiod', 'local_reportsdash'), $periods);
+        $mform->addHelpButton('period', 'defaultperiod', 'local_reportsdash');
+        $mform->setDefault('period', \local_reportsdash\local\runner::DEFAULT_PERIOD);
+        $mform->hideIf('period', 'filters[daterange]', 'notchecked');
+
         $themes = [];
         foreach (\local_reportsdash\persistent\dashboard::THEMES as $theme) {
             $themes[$theme] = get_string('theme_' . $theme, 'local_reportsdash');

@@ -68,19 +68,38 @@ class dashboard implements \renderable, \templatable {
     }
 
     /**
-     * Read filter values from the request (dates as Y-m-d in the user's timezone).
+     * Filter values from the request (a period, or dates as Y-m-d in the user's timezone), or only the
+     * dashboard's default period when $fromrequest is false (the block, which has no filter bar).
      *
-     * @return array ['starttime' => int, 'endtime' => int, 'courses' => int]
+     * @param dashboard_record|null $dash Its date filter and default period; without one, all time.
+     * @param bool $fromrequest
+     * @return array ['period' => string, 'starttime' => int, 'endtime' => int, 'courses' => int, drill fields]
      */
-    public static function filters_from_request(): array {
+    public static function filters_from_request(?dashboard_record $dash = null, bool $fromrequest = true): array {
         $filters = [];
-        $start = runner::parse_date(optional_param('startdate', '', PARAM_RAW_TRIMMED));
-        $end = runner::parse_date(optional_param('enddate', '', PARAM_RAW_TRIMMED), true);
-        if ($start) {
-            $filters['starttime'] = $start;
+        $hasdates = !$dash || !empty($dash->get_json('filters')['daterange']);
+        if ($hasdates) {
+            $period = $fromrequest ? optional_param('period', '', PARAM_ALPHANUM) : '';
+            $start = $fromrequest ? runner::parse_date(optional_param('startdate', '', PARAM_RAW_TRIMMED)) : 0;
+            $end = $fromrequest ? runner::parse_date(optional_param('enddate', '', PARAM_RAW_TRIMMED), true) : 0;
+            if (!in_array($period, runner::PERIODS, true)) {
+                $period = ($start || $end) ? 'custom' : ($dash ? $dash->get_default_period() : 'all');
+            }
+            $filters['period'] = $period;
+            if ($range = runner::period_range($period)) {
+                [$start, $end] = $range;
+            } else if ($period === 'all') {
+                $start = $end = 0;
+            }
+            if ($start) {
+                $filters['starttime'] = $start;
+            }
+            if ($end) {
+                $filters['endtime'] = $end;
+            }
         }
-        if ($end) {
-            $filters['endtime'] = $end;
+        if (!$fromrequest) {
+            return $filters;
         }
         $course = optional_param('filtercourse', 0, PARAM_INT);
         if ($course && access::can_use_course($course)) {
@@ -158,8 +177,13 @@ class dashboard implements \renderable, \templatable {
         }
         $hidden = [];
         $canexportdash = $canexport && $this->showheader && !$this->onlywidget && !empty($widgets);
+        $period = $this->filters['period'] ?? '';
+        $periods = [];
+        foreach (runner::PERIODS as $p) {
+            $periods[] = ['value' => $p, 'label' => get_string('period_' . $p, 'local_reportsdash'), 'selected' => $p === $period];
+        }
         foreach ($this->pageurl->params() as $name => $value) {
-            if (!in_array($name, array_merge(['startdate', 'enddate', 'filtercourse'], runner::DRILL_FIELDS), true)) {
+            if (!in_array($name, array_merge(['period', 'startdate', 'enddate', 'filtercourse'], runner::DRILL_FIELDS), true)) {
                 $hidden[] = ['name' => $name, 'value' => $value];
             }
         }
@@ -181,6 +205,10 @@ class dashboard implements \renderable, \templatable {
             'filteraction' => $this->pageurl->out_omit_querystring(),
             'hiddenparams' => $hidden,
             'hasdaterange' => $hasdaterange,
+            'periods' => $periods,
+            'iscustom' => $period === 'custom',
+            'periodlabel' => $hasdaterange && $period && $period !== 'custom'
+                ? get_string('period_' . $period, 'local_reportsdash') : '',
             'startdate' => isset($this->filters['starttime']) ? userdate($this->filters['starttime'], '%Y-%m-%d', 99, false) : '',
             'enddate' => isset($this->filters['endtime']) ? userdate($this->filters['endtime'], '%Y-%m-%d', 99, false) : '',
             'hascourse' => $hascourse,
@@ -204,11 +232,18 @@ class dashboard implements \renderable, \templatable {
      */
     protected function filter_params(): array {
         $params = [];
-        if (!empty($this->filters['starttime'])) {
-            $params['startdate'] = userdate($this->filters['starttime'], '%Y-%m-%d', 99, false);
+        $period = $this->filters['period'] ?? '';
+        if ($period) {
+            $params['period'] = $period;
         }
-        if (!empty($this->filters['endtime'])) {
-            $params['enddate'] = userdate($this->filters['endtime'], '%Y-%m-%d', 99, false);
+        // A named period is worked out again on each request, so a link keeps meaning "the last 7 days".
+        if (!$period || $period === 'custom') {
+            if (!empty($this->filters['starttime'])) {
+                $params['startdate'] = userdate($this->filters['starttime'], '%Y-%m-%d', 99, false);
+            }
+            if (!empty($this->filters['endtime'])) {
+                $params['enddate'] = userdate($this->filters['endtime'], '%Y-%m-%d', 99, false);
+            }
         }
         if (!empty($this->filters['courses'])) {
             $params['filtercourse'] = (int)$this->filters['courses'];

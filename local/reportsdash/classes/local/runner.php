@@ -111,8 +111,35 @@ class runner {
             : make_timestamp((int)$m[1], (int)$m[2], (int)$m[3], 0, 0, 0);
     }
 
+    /** Periods offered in the filter bar; custom uses the start and end dates. */
+    const PERIODS = ['7d', '30d', '90d', 'year', 'all', 'custom'];
+
+    /** Period a dashboard opens with unless its settings say otherwise. */
+    const DEFAULT_PERIOD = '30d';
+
     /**
-     * Accept the filter bar's own names (startdate, enddate as Y-m-d, filtercourse) next to
+     * Start and end of a period, in the user's timezone, up to now.
+     *
+     * @param string $period One of PERIODS.
+     * @param int $now
+     * @return array|null [starttime, endtime], or null for all, custom or an unknown period.
+     */
+    public static function period_range(string $period, int $now = 0): ?array {
+        $now = $now ?: time();
+        // Whole days, ending with today, so the range (and the cache key) stays the same all day.
+        $end = usergetmidnight($now) + DAYSECS - 1;
+        $days = ['7d' => 7, '30d' => 30, '90d' => 90][$period] ?? null;
+        if ($days) {
+            return [usergetmidnight($now - ($days - 1) * DAYSECS), $end];
+        }
+        if ($period === 'year') {
+            return [make_timestamp((int)userdate($now, '%Y', 99, false), 1, 1, 0, 0, 0), $end];
+        }
+        return null;
+    }
+
+    /**
+     * Accept the filter bar's own names (period, startdate and enddate as Y-m-d, filtercourse) next to
      * starttime, endtime and courses, so the page URL and the data requests use the same values.
      *
      * @param array $raw
@@ -120,6 +147,8 @@ class runner {
      */
     public static function normalise_filters(array $raw): array {
         $out = [];
+        $period = isset($raw['period']) && is_scalar($raw['period']) ? (string)$raw['period'] : '';
+        unset($raw['period']);
         foreach ($raw as $name => $value) {
             $lower = strtolower((string)$name);
             if (($lower === 'startdate' || $lower === 'enddate') && is_scalar($value)) {
@@ -132,6 +161,12 @@ class runner {
             } else {
                 $out[$name] = $value;
             }
+        }
+        // A named period wins over dates; "all" means no dates.
+        if ($range = self::period_range($period)) {
+            [$out['starttime'], $out['endtime']] = $range;
+        } else if ($period === 'all') {
+            unset($out['starttime'], $out['endtime']);
         }
         return $out;
     }

@@ -26,6 +26,7 @@ require_once(__DIR__ . '/../../config.php');
 
 use local_reportsdash\form\dashboard_form;
 use local_reportsdash\local\access;
+use local_reportsdash\local\runner;
 use local_reportsdash\persistent\audience;
 use local_reportsdash\persistent\dashboard;
 
@@ -97,6 +98,7 @@ if ($dash) {
         'visible' => $dash->get('visible'),
         'theme' => $dash->get_theme(),
         'incourses' => $dash->is_in_courses() ? 1 : 0,
+        'period' => $dash->get_default_period(),
         'filters' => $dash->get_json('filters'),
         'audiencetype' => $audiencetype,
         'audienceroles' => $roles,
@@ -123,6 +125,8 @@ if ($form->is_cancelled()) {
     $settings = $dash->get_json('settings');
     $settings['theme'] = in_array($data->theme ?? '', dashboard::THEMES, true) ? $data->theme : 'light';
     $settings['incourses'] = !$courseid && !empty($data->incourses) ? 1 : 0;
+    $period = $data->period ?? '';
+    $settings['period'] = in_array($period, runner::PERIODS, true) && $period !== 'custom' ? $period : runner::DEFAULT_PERIOD;
     $dash->set_json('settings', $settings);
     $dash->save();
 

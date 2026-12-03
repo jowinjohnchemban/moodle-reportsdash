@@ -213,6 +213,9 @@ class transfer {
         if (isset($settings['theme']) && !in_array($settings['theme'], dashboard::THEMES, true)) {
             unset($settings['theme']);
         }
+        if (isset($settings['period']) && (!in_array($settings['period'], runner::PERIODS, true) || $settings['period'] === 'custom')) {
+            unset($settings['period']);
+        }
         $dash->set_json('settings', $settings);
         $dash->create();
 

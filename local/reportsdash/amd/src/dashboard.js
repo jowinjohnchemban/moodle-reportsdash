@@ -27,7 +27,7 @@ import Notification from 'core/notification';
 import {strings, renderPayload, renderError, el} from 'local_reportsdash/render';
 
 /** Filter bar fields, as in the page URL and in export links. */
-const FILTER_FIELDS = ['startdate', 'enddate', 'filtercourse'];
+const FILTER_FIELDS = ['period', 'startdate', 'enddate', 'filtercourse'];
 
 /** Cross-filter fields: the column, the value picked and the widget it was picked in. */
 const DRILL_FIELDS = ['drillcol', 'drillval', 'drillfrom'];
@@ -260,11 +260,43 @@ export class Dashboard {
         if (!form || !window.history || !window.URL) {
             return;
         }
+        const period = form.elements.period;
+        const dates = form.querySelector('[data-region="customdates"]');
+        const apply = form.querySelector('.rd-apply');
+        const isCustom = () => !period || period.value === 'custom';
+        // Choices apply at once; only own dates need the Apply button.
+        const showDates = () => {
+            if (dates) {
+                dates.hidden = !isCustom();
+            }
+            if (apply) {
+                apply.hidden = !isCustom() || !dates;
+            }
+        };
+        showDates();
+        form.addEventListener('change', (e) => {
+            if (e.target.name === 'period') {
+                showDates();
+                if (isCustom()) {
+                    const start = form.elements.startdate;
+                    if (start) {
+                        start.focus();
+                    }
+                    return;
+                }
+            }
+            if (e.target.name === 'period' || e.target.name === 'filtercourse') {
+                form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', {cancelable: true}));
+            }
+        });
         form.addEventListener('submit', (e) => {
             e.preventDefault();
             const filters = {};
             FILTER_FIELDS.forEach((name) => {
                 const field = form.elements[name];
+                if ((name === 'startdate' || name === 'enddate') && !isCustom()) {
+                    return;
+                }
                 if (field && field.value && field.value !== '0') {
                     filters[name] = field.value;
                 }

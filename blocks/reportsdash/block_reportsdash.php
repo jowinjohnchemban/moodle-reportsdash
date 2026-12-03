@@ -108,7 +108,9 @@ class block_reportsdash extends block_base {
         }
 
         $widgetid = (int)($this->config->widgetid ?? 0);
-        $renderable = new dashboard_output($dash, $courseid, [], $this->page->url, $widgetid ?: null, false);
+        // No filter bar in a block: it shows the dashboard's default period.
+        $filters = dashboard_output::filters_from_request($dash, false);
+        $renderable = new dashboard_output($dash, $courseid, $filters, $this->page->url, $widgetid ?: null, false);
         $this->content->text = $OUTPUT->render_from_template('local_reportsdash/dashboard',
             $renderable->export_for_template($OUTPUT));
         $this->content->footer = html_writer::link(new moodle_url('/local/reportsdash/view.php',

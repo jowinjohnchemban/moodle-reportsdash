@@ -81,7 +81,7 @@ $PAGE->navbar->add(get_string('dashboards', 'local_reportsdash'),
     new moodle_url('/local/reportsdash/index.php', $dash->get_courseid() ? ['courseid' => $courseid] : []));
 $PAGE->navbar->add($name);
 
-$filters = dashboard_output::filters_from_request();
+$filters = dashboard_output::filters_from_request($dash);
 $renderable = new dashboard_output($dash, $courseid, $filters, $url);
 
 echo $OUTPUT->header();

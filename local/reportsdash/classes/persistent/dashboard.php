@@ -49,6 +49,17 @@ class dashboard extends \core\persistent {
     }
 
     /**
+     * Period the dashboard opens with, when its date filter is on.
+     *
+     * @return string One of runner::PERIODS except custom.
+     */
+    public function get_default_period(): string {
+        $period = (string)($this->get_json('settings')['period'] ?? \local_reportsdash\local\runner::DEFAULT_PERIOD);
+        return in_array($period, \local_reportsdash\local\runner::PERIODS, true) && $period !== 'custom'
+            ? $period : \local_reportsdash\local\runner::DEFAULT_PERIOD;
+    }
+
+    /**
      * A site dashboard offered in every course (each course sees its own data), like a course report.
      *
      * @return bool
