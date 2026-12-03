@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/jowinjohnchemban/moodle-reportsdash/security/advisories/new
+    about: Please report vulnerabilities privately.
+  - name: Help writing SQL for a report
+    url: https://github.com/jowinjohnchemban/moodle-reportsdash/blob/main/local/reportsdash/ai/sql_guide.md
+    about: Give this guide to an AI assistant with what the report should show.

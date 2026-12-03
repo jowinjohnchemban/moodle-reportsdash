@@ -1,0 +1,19 @@
+name: Feature request
+description: An idea for a report, widget or improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you want to do?
+      description: The task or question you have, in your own words, and who it is for (managers, teachers, learners).
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could it work?
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today?

@@ -1,4 +1,23 @@
-# Configurable reports and dashboards for Moodle
+<p align="center">
+  <img src="docs/images/logo.svg" alt="" width="112" height="112">
+</p>
+
+<h1 align="center">Configurable reports and dashboards for Moodle</h1>
+
+<p align="center">
+  Ready-made analytics dashboards, your own SQL reports, and a drag-and-drop canvas. Free and open source.
+</p>
+
+<p align="center">
+  <a href="https://github.com/jowinjohnchemban/moodle-reportsdash/actions/workflows/ci.yml"><img src="https://github.com/jowinjohnchemban/moodle-reportsdash/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/Moodle-4.1%20%E2%80%93%205.x-f98012" alt="Moodle 4.1 to 5.x">
+  <img src="https://img.shields.io/badge/PHP-8.0%20%E2%80%93%208.3-777bb4" alt="PHP 8.0 to 8.3">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL%20v3-blue" alt="GPL v3"></a>
+</p>
+
+<p align="center">
+  <img src="docs/images/site-overview.png" alt="The Site overview dashboard: number tiles with icons and change against the previous period, a line chart of active users per day and a grade distribution bar chart" width="900">
+</p>
 
 A free, open-source analytics dashboard for Moodle in the spirit of Edwiser Reports, ready to use on install, plus full control: design your own dashboards and feed them from your own SQL. Turn any data in Moodle into reports, then arrange those reports as charts, number tiles and tables on dashboards, like a monitoring console. Each dashboard is shared by role. Works on Moodle 4.1 LTS to 5.x, with charts drawn on `<canvas>` by Chart.js.
 
@@ -10,6 +29,14 @@ It brings together what people use from **Configurable Reports** (custom SQL wit
 | `block_reportsdash` | `blocks/reportsdash` | Embeds a dashboard, or one widget, on a course page or My Dashboard |
 
 The block is optional: dashboards open on their own pages without it. The split follows Moodle's usual pattern for a tool that also shows on pages, as in the full Course completion report (`report_completion`) and the Course completion status block (`block_completionstatus`). The engine, its permissions, settings and data belong to one plugin; the block only displays them. Turning the block off in *Manage blocks* hides embedded dashboards but leaves the reporting tool working.
+
+## Screenshots
+
+| | |
+|---|---|
+| <img src="docs/images/course-overview.png" alt="Course overview dashboard inside a course, for teachers" width="440"><br>**Course overview**, in every course for teachers | <img src="docs/images/my-learning.png" alt="My learning dashboard with progress, courses and grade tiles" width="440"><br>**My learning**, for every learner |
+| <img src="docs/images/widget-menu.png" alt="A widget's menu: View details, Download CSV, Download Excel, Download chart image, Edit widget, Delete widget" width="440"><br>**Widget menu** and ⓘ tips | <img src="docs/images/view-details.png" alt="View details page: a searchable, sortable, paged table of the rows behind a widget" width="440"><br>**View details**: search, sort, page, download |
+| <img src="docs/images/edit-layout.png" alt="Edit layout mode: widgets with dashed outlines that can be dragged and resized" width="440"><br>**Edit layout**: drag and resize widgets | <img src="docs/images/ai-helper.png" alt="The SQL source form with the Write the query with an AI assistant box open" width="440"><br>**Write SQL with an AI assistant** |
 
 ## Install
 
@@ -106,3 +133,14 @@ Pre-built reports that list users (time spent, learner progress) show everyone i
 - **Phase 2: canvas editor (done).** Drag and resize widgets with gridstack.js, a widget editor dialogue with live preview, filters kept in the URL without reloading, Report builder reports as sources, cohort audiences, and export of a whole dashboard as PNG, PDF, HTML or print.
 - **Phase 3: analytics (done).** Ten pre-built reports that need no SQL, a nightly activity summary for active users and time spent, dashboard templates, JSON import and export, scheduled emails, cross-filtering, and a dark look.
 - **UX (this release).** Dashboards ready on install (site, every course, learners), the Period filter that applies at once, the widget menu and tip, View details, the Download menu, icons on number tiles, and a notice while activity figures are being prepared.
+
+## Contributing and support
+
+- Issues and ideas: [open an issue](https://github.com/jowinjohnchemban/moodle-reportsdash/issues/new/choose).
+- Code: see [CONTRIBUTING.md](CONTRIBUTING.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+- Security: report privately, as in [SECURITY.md](SECURITY.md).
+
+## Licence
+
+GNU GPL v3 or later, like Moodle. See [LICENSE](LICENSE). Chart.js and gridstack.js are MIT, as listed in
+`local/reportsdash/thirdpartylibs.xml`.

@@ -1,0 +1,50 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting. Please leave out names, emails and other personal data from your site. Security problems go to the security policy, not here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead. Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the Site overview dashboard
+        2. Choose "Last 7 days"
+        3. ...
+  - type: input
+    id: moodle
+    attributes:
+      label: Moodle version
+      placeholder: 4.5.16
+    validations:
+      required: true
+  - type: input
+    id: plugin
+    attributes:
+      label: Plugin version
+      description: Site administration > Plugins > Plugins overview
+      placeholder: 0.4.0 (2026120301)
+  - type: dropdown
+    id: database
+    attributes:
+      label: Database
+      options: [MySQL, MariaDB, PostgreSQL, Microsoft SQL Server, Other]
+  - type: input
+    id: php
+    attributes:
+      label: PHP version
+      placeholder: "8.3"
+  - type: textarea
+    id: log
+    attributes:
+      label: Error message or debugging output
+      render: text
