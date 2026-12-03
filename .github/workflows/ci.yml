@@ -54,9 +54,9 @@ jobs:
           - {php: '8.4', moodle-branch: 'MOODLE_501_STABLE', database: mysqli, db-port: 3307}
           # The block, with the engine installed beside it.
           - {php: '8.3', moodle-branch: 'MOODLE_405_STABLE', database: pgsql, plugin: block}
-          # Newer than supported: an early warning.
-          - {php: '8.4', moodle-branch: 'MOODLE_502_STABLE', database: pgsql, pg: '17', experimental: true}
-          - {php: '8.4', moodle-branch: 'MOODLE_503_STABLE', database: pgsql, pg: '17', experimental: true}
+          # Moodle 5.2 and 5.3.
+          - {php: '8.4', moodle-branch: 'MOODLE_502_STABLE', database: pgsql, pg: '17'}
+          - {php: '8.4', moodle-branch: 'MOODLE_503_STABLE', database: pgsql, pg: '17'}
 
     steps:
       - name: Check out repository

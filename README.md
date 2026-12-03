@@ -13,8 +13,8 @@
   <a href="https://github.com/jowinjohnchemban/moodle-reportsdash/actions/workflows/codeql.yml"><img src="https://github.com/jowinjohnchemban/moodle-reportsdash/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a>
   <a href="https://github.com/jowinjohnchemban/moodle-reportsdash/actions/workflows/osv-scanner.yml"><img src="https://github.com/jowinjohnchemban/moodle-reportsdash/actions/workflows/osv-scanner.yml/badge.svg" alt="OSV-Scanner"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/jowinjohnchemban/moodle-reportsdash"><img src="https://api.scorecard.dev/projects/github.com/jowinjohnchemban/moodle-reportsdash/badge" alt="OpenSSF Scorecard"></a>
-  <img src="https://img.shields.io/badge/Moodle-4.1%20%E2%80%93%205.x-f98012" alt="Moodle 4.1 to 5.x">
-  <img src="https://img.shields.io/badge/PHP-8.0%20%E2%80%93%208.3-777bb4" alt="PHP 8.0 to 8.3">
+  <img src="https://img.shields.io/badge/Moodle-4.1%20%E2%80%93%205.3-f98012" alt="Moodle 4.1 to 5.3">
+  <img src="https://img.shields.io/badge/PHP-8.0%20%E2%80%93%208.4-777bb4" alt="PHP 8.0 to 8.4">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL%20v3-blue" alt="GPL v3"></a>
 </p>
 
@@ -22,7 +22,7 @@
   <img src="docs/images/site-overview.png" alt="The Site overview dashboard: number tiles with icons and change against the previous period, a line chart of active users per day and a grade distribution bar chart" width="900">
 </p>
 
-A free, open-source analytics dashboard for Moodle in the spirit of Edwiser Reports, ready to use on install, plus full control: design your own dashboards and feed them from your own SQL. Turn any data in Moodle into reports, then arrange those reports as charts, number tiles and tables on dashboards, like a monitoring console. Each dashboard is shared by role. Works on Moodle 4.1 LTS to 5.x, with charts drawn on `<canvas>` by Chart.js.
+A free, open-source analytics dashboard for Moodle in the spirit of Edwiser Reports, ready to use on install, plus full control: design your own dashboards and feed them from your own SQL. Turn any data in Moodle into reports, then arrange those reports as charts, number tiles and tables on dashboards, like a monitoring console. Each dashboard is shared by role. Works on Moodle 4.1 LTS to 5.3 (PHP 8.0 to 8.4; PostgreSQL, MySQL or MariaDB), with charts drawn on `<canvas>` by Chart.js.
 
 It brings together what people use from **Configurable Reports** (custom SQL with `%%PLACEHOLDERS%%`, filters, export), **Edwiser Reports** (ready-made activity, completion and grade reports on interactive dashboards, emailed on a schedule) and **Dash** (blocks that embed data on course pages). Custom reports without SQL can also come from Moodle's core Report builder.
 

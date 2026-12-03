@@ -2,6 +2,19 @@
 
 All notable changes to `local_reportsdash` and `block_reportsdash`. Dates are release dates.
 
+## Unreleased
+
+### Changed
+- Supports Moodle 4.1 to 5.3 and PHP 8.0 to 8.4, tested on PostgreSQL, MySQL 8.4 and MariaDB.
+
+### Fixed
+- Saving a chart widget did nothing: the hidden KPI column field failed validation.
+- Saving a scheduled email warned when the day-of-month field was hidden.
+- CSV in scheduled emails: no PHP 8.4 deprecation; quoting follows RFC 4180.
+
+### Security and CI
+- CodeQL, OSV-Scanner, dependency review, OpenSSF Scorecard and Dependabot; actions pinned by commit.
+
 ## 0.4.0 (UX), 2026-12-03
 
 ### Added

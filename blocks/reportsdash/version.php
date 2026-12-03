@@ -27,7 +27,7 @@ defined('MOODLE_INTERNAL') || die();
 $plugin->component = 'block_reportsdash';
 $plugin->version   = 2026120200;
 $plugin->requires  = 2022112800;
-$plugin->supported = [401, 501];
+$plugin->supported = [401, 503];
 $plugin->maturity  = MATURITY_ALPHA;
 $plugin->release   = '0.1.0 (Phase 1)';
 $plugin->dependencies = ['local_reportsdash' => 2026120200];
