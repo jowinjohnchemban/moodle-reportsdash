@@ -28,7 +28,7 @@ use local_reportsdash\local\dataset;
  * charted and grouped by date; other columns are the formatted text the report shows.
  *
  * @package    local_reportsdash
- * @copyright  2026
+ * @copyright  2026 Jowin John Chemban (https://github.com/jowinjohnchemban)
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class reportbuilder extends base {

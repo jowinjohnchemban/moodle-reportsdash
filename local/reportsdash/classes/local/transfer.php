@@ -34,7 +34,7 @@ use local_reportsdash\persistent\widget;
  * creating it by hand. If any source can be neither found nor created, nothing is imported.
  *
  * @package    local_reportsdash
- * @copyright  2026
+ * @copyright  2026 Jowin John Chemban (https://github.com/jowinjohnchemban)
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class transfer {

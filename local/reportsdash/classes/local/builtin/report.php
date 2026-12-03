@@ -26,7 +26,7 @@ use local_reportsdash\local\dataset;
  * timezone), so widgets can group them by day, week, month or year.
  *
  * @package    local_reportsdash
- * @copyright  2026
+ * @copyright  2026 Jowin John Chemban (https://github.com/jowinjohnchemban)
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 abstract class report {

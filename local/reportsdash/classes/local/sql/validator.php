@@ -23,7 +23,7 @@ namespace local_reportsdash\local\sql;
  * the site's database rights. Only users with local/reportsdash:managesql may write SQL.
  *
  * @package    local_reportsdash
- * @copyright  2026
+ * @copyright  2026 Jowin John Chemban (https://github.com/jowinjohnchemban)
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class validator {

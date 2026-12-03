@@ -63,3 +63,40 @@ jobs:
             --title "${GITHUB_REF_NAME}" \
             --notes-file notes.md \
             $( [ "$(jq -r .maturity version.json)" != "MATURITY_STABLE" ] && echo --prerelease )
+
+  # Uploads each plugin's ZIP as a new version of its listing in the Moodle plugins directory.
+  # Needs the repository secret MOODLE_MARKETPLACE_TOKEN (marketplace.moodle.com > Account settings >
+  # Security), and each plugin must already be approved in the directory. Skipped without the token.
+  marketplace:
+    needs: release
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [local_reportsdash, block_reportsdash]
+    steps:
+      - name: Upload to the Moodle plugins directory
+        env:
+          TOKEN: ${{ secrets.MOODLE_MARKETPLACE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          COMPONENT: ${{ matrix.component }}
+        run: |
+          if [ -z "${TOKEN}" ]; then
+            echo "::notice::MOODLE_MARKETPLACE_TOKEN is not set: ${COMPONENT} was not sent to moodle.org"
+            exit 0
+          fi
+          release="${GITHUB_REF_NAME#v}"
+          gh release download "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" \
+            --pattern "${COMPONENT}-${release}.zip"
+          notes=$(gh release view "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" --json body -q .body)
+          status=$(curl -s -o response.json -w "%{http_code}" -X POST \
+            -H "Authorization: Bearer ${TOKEN}" \
+            -F "file=@${COMPONENT}-${release}.zip" \
+            --form-string "releaseNotes=${notes}" \
+            --form-string "vcsTag=${GITHUB_REF_NAME}" \
+            "https://marketplace.moodle.com/api/plugins/${COMPONENT}/versions")
+          jq . response.json 2>/dev/null || cat response.json
+          if [ "${status}" -ne 201 ]; then
+            echo "::error::moodle.org answered ${status} for ${COMPONENT}"
+            exit 1
+          fi

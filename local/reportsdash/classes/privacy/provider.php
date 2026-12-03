@@ -34,7 +34,7 @@ use core_privacy\local\request\writer;
  * recipient lists; the emails go to a mail server outside Moodle.
  *
  * @package    local_reportsdash
- * @copyright  2026
+ * @copyright  2026 Jowin John Chemban (https://github.com/jowinjohnchemban)
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class provider implements

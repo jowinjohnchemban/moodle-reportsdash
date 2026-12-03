@@ -64,3 +64,5 @@ The version lives in one place, `version.json`.
 The Release workflow checks the tag matches `version.json`, builds `local_reportsdash-<release>.zip` and
 `block_reportsdash-<release>.zip`, and publishes them with that CHANGELOG section. CI fails if a file
 drifts from `version.json`.
+
+To publish on moodle.org, see [Publishing in the Moodle plugins directory](docs/moodle-plugins-directory.md).

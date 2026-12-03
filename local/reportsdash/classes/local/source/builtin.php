@@ -25,7 +25,7 @@ use local_reportsdash\local\dataset;
  * through the SQL validator; placeholders, filters and caching work as for SQL sources.
  *
  * @package    local_reportsdash
- * @copyright  2026
+ * @copyright  2026 Jowin John Chemban (https://github.com/jowinjohnchemban)
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class builtin extends sql {

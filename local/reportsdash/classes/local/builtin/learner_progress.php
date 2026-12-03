@@ -22,7 +22,7 @@ use local_reportsdash\local\dataset;
  * Activity completion of each learner (users with a student role) per course.
  *
  * @package    local_reportsdash
- * @copyright  2026
+ * @copyright  2026 Jowin John Chemban (https://github.com/jowinjohnchemban)
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class learner_progress extends report {

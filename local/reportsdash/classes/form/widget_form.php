@@ -26,7 +26,7 @@ use local_reportsdash\persistent\widget;
  * The form finds its widget from the 'id' parameter, or its dashboard from 'dashid' for a new widget.
  *
  * @package    local_reportsdash
- * @copyright  2026
+ * @copyright  2026 Jowin John Chemban (https://github.com/jowinjohnchemban)
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class widget_form extends \core_form\dynamic_form {

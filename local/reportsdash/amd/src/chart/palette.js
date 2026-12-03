@@ -19,7 +19,7 @@
  * variables --rd-series-1 ... --rd-series-8 on .local-reportsdash.
  *
  * @module     local_reportsdash/chart/palette
- * @copyright  2026
+ * @copyright  2026 Jowin John Chemban (https://github.com/jowinjohnchemban)
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 

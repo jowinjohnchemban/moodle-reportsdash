@@ -24,7 +24,7 @@ use local_reportsdash\persistent\dashboard;
  * The Period filter: named periods, custom dates and each dashboard's default.
  *
  * @package    local_reportsdash
- * @copyright  2026
+ * @copyright  2026 Jowin John Chemban (https://github.com/jowinjohnchemban)
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \local_reportsdash\local\runner
  * @covers     \local_reportsdash\output\dashboard

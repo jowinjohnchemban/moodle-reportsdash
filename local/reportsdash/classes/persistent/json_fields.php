@@ -20,7 +20,7 @@ namespace local_reportsdash\persistent;
  * Helpers for persistents that keep JSON in text columns.
  *
  * @package    local_reportsdash
- * @copyright  2026
+ * @copyright  2026 Jowin John Chemban (https://github.com/jowinjohnchemban)
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 trait json_fields {

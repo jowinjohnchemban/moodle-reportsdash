@@ -23,7 +23,7 @@ use local_reportsdash\persistent\dashboard;
  * Save widget positions after they are dragged or resized on the canvas.
  *
  * @package    local_reportsdash
- * @copyright  2026
+ * @copyright  2026 Jowin John Chemban (https://github.com/jowinjohnchemban)
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class save_layout extends base {

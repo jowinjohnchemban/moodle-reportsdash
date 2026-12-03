@@ -28,7 +28,7 @@ namespace local_reportsdash\local\sql;
  *    Any other name is a text filter passed through from the request.
  *
  * @package    local_reportsdash
- * @copyright  2026
+ * @copyright  2026 Jowin John Chemban (https://github.com/jowinjohnchemban)
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class placeholders {

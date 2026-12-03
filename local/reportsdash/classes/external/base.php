@@ -18,7 +18,7 @@
  * Base for external functions that works on Moodle 4.1 (lib/externallib.php) and 4.2+ (core_external).
  *
  * @package    local_reportsdash
- * @copyright  2026
+ * @copyright  2026 Jowin John Chemban (https://github.com/jowinjohnchemban)
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 

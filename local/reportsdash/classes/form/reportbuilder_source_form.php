@@ -29,7 +29,7 @@ require_once($CFG->libdir . '/formslib.php');
  * Custom data: 'current' (id of the report already chosen, kept even if the user can no longer view it).
  *
  * @package    local_reportsdash
- * @copyright  2026
+ * @copyright  2026 Jowin John Chemban (https://github.com/jowinjohnchemban)
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class reportbuilder_source_form extends \moodleform {

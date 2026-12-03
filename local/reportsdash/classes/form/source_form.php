@@ -27,7 +27,7 @@ require_once($CFG->libdir . '/formslib.php');
  * Create or edit an SQL source.
  *
  * @package    local_reportsdash
- * @copyright  2026
+ * @copyright  2026 Jowin John Chemban (https://github.com/jowinjohnchemban)
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class source_form extends \moodleform {

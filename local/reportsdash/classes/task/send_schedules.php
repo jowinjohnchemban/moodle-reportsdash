@@ -22,7 +22,7 @@ use local_reportsdash\local\scheduler;
  * Send the scheduled dashboard emails that are due.
  *
  * @package    local_reportsdash
- * @copyright  2026
+ * @copyright  2026 Jowin John Chemban (https://github.com/jowinjohnchemban)
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class send_schedules extends \core\task\scheduled_task {

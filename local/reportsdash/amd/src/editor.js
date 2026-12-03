@@ -18,7 +18,7 @@
  * saving the layout as you go; add and edit widgets in a modal form with a live preview.
  *
  * @module     local_reportsdash/editor
- * @copyright  2026
+ * @copyright  2026 Jowin John Chemban (https://github.com/jowinjohnchemban)
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 

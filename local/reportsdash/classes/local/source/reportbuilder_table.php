@@ -25,7 +25,7 @@ use core_reportbuilder\local\report\column;
  * viewer's filter values, so the rows match what the viewer would see in the report.
  *
  * @package    local_reportsdash
- * @copyright  2026
+ * @copyright  2026 Jowin John Chemban (https://github.com/jowinjohnchemban)
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class reportbuilder_table extends \core_reportbuilder\table\custom_report_table_view {

@@ -25,7 +25,7 @@ use local_reportsdash\persistent\source;
  * Cross-filtering: a value picked in one widget filters the others.
  *
  * @package    local_reportsdash
- * @copyright  2026
+ * @copyright  2026 Jowin John Chemban (https://github.com/jowinjohnchemban)
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \local_reportsdash\local\runner
  */

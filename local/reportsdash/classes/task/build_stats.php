@@ -23,7 +23,7 @@ use local_reportsdash\local\stats;
  * Summarise yesterday's (and any missed day's) activity from the standard log.
  *
  * @package    local_reportsdash
- * @copyright  2026
+ * @copyright  2026 Jowin John Chemban (https://github.com/jowinjohnchemban)
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class build_stats extends \core\task\scheduled_task {

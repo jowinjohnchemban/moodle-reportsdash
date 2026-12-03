@@ -17,7 +17,7 @@
  * Copy a prompt for an AI assistant: the plugin's SQL guide plus what the report should show.
  *
  * @module     local_reportsdash/ai_helper
- * @copyright  2026
+ * @copyright  2026 Jowin John Chemban (https://github.com/jowinjohnchemban)
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 

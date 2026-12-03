@@ -18,7 +18,7 @@
  * split at the given break lines so widgets are not cut in half where possible.
  *
  * @module     local_reportsdash/pdf
- * @copyright  2026
+ * @copyright  2026 Jowin John Chemban (https://github.com/jowinjohnchemban)
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 

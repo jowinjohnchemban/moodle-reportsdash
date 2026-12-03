@@ -18,7 +18,7 @@
  * without reloading (keeping the values in the URL), and starts the layout editor and the exports.
  *
  * @module     local_reportsdash/dashboard
- * @copyright  2026
+ * @copyright  2026 Jowin John Chemban (https://github.com/jowinjohnchemban)
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 

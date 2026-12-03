@@ -20,7 +20,7 @@ namespace local_reportsdash\persistent;
  * A dashboard: a canvas of widgets on a 12-column grid.
  *
  * @package    local_reportsdash
- * @copyright  2026
+ * @copyright  2026 Jowin John Chemban (https://github.com/jowinjohnchemban)
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class dashboard extends \core\persistent {

@@ -23,7 +23,7 @@ namespace local_reportsdash\local\sql;
  * copy it together with what the report should show, and paste the query they get back.
  *
  * @package    local_reportsdash
- * @copyright  2026
+ * @copyright  2026 Jowin John Chemban (https://github.com/jowinjohnchemban)
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class ai_guide {
