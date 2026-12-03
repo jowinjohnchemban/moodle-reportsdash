@@ -2,7 +2,8 @@
   <img src="docs/images/logo.svg" alt="" width="112" height="112">
 </p>
 
-<h1 align="center">Configurable reports and dashboards for Moodle</h1>
+<h1 align="center">ReportsDash for Moodle</h1>
+<p align="center"><b>Reports and dashboards for Moodle: ready-made, or built from your own SQL.</b></p>
 
 <p align="center">
   Ready-made analytics dashboards, your own SQL reports, and a drag-and-drop canvas. Free and open source.
@@ -60,7 +61,7 @@ Three dashboards are ready as soon as the plugin is installed:
 
 | Dashboard | Who sees it | Where |
 |---|---|---|
-| Site overview | managers | *Site administration > Reports > Configurable reports and dashboards*, and *Dashboards* in the profile's Reports section |
+| Site overview | managers | *Site administration > Reports > ReportsDash*, and *Dashboards* in the profile's Reports section |
 | Course overview | managers and teachers | *Dashboards* in every course's navigation, with that course's data |
 | My learning | everyone | *Dashboards* in the profile's Reports section |
 

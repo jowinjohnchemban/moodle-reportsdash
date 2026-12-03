@@ -13,7 +13,7 @@ repository. Submit the engine first: the block depends on it.
 
 ### local_reportsdash
 
-- **Name:** Configurable reports and dashboards
+- **Name:** ReportsDash
 - **Short description:** Ready-made activity, completion and grade dashboards, plus your own reports from
   SQL or the Report builder, shown as charts, number tiles and tables.
 - **Description:**
@@ -39,12 +39,12 @@ repository. Submit the engine first: the block depends on it.
 
 ### block_reportsdash
 
-- **Name:** Configurable reports dashboard (block)
+- **Name:** ReportsDash block
 - **Short description:** Shows a reports dashboard, or one of its widgets, on a course page or the
   Dashboard. Requires local_reportsdash.
 - **Description:**
 
-  > Embeds a dashboard from *Configurable reports and dashboards* (local_reportsdash) in a block, or
+  > Embeds a dashboard from *ReportsDash* (local_reportsdash) in a block, or
   > just one of its charts or number tiles, for example in a narrow side column. In a course, the
   > dashboard shows that course's data. The block is optional: dashboards also open on their own pages.
 

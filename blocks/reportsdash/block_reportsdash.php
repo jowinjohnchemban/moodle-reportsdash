@@ -28,7 +28,7 @@ use local_reportsdash\output\dashboard as dashboard_output;
 use local_reportsdash\persistent\dashboard;
 
 /**
- * Configurable reports dashboard block.
+ * ReportsDash block: a dashboard, or one of its widgets, on a page.
  */
 class block_reportsdash extends block_base {
     /**
