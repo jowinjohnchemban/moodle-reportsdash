@@ -51,6 +51,13 @@ class source_form extends \moodleform {
 
         $mform->addElement('static', 'sqlwarning', '', \html_writer::div(get_string('sqlwarning', 'local_reportsdash'),
             'alert alert-warning'));
+        // Help to write the query with an AI assistant: the plugin's rules travel with the request.
+        global $OUTPUT;
+        $mform->addElement('static', 'aihelper', '', $OUTPUT->render_from_template('local_reportsdash/ai_helper', [
+            'uniqid' => \html_writer::random_id('rdai'),
+            'guide' => \local_reportsdash\local\sql\ai_guide::text(),
+            'guideurl' => (new \moodle_url('/local/reportsdash/aiguide.php'))->out(false),
+        ]));
         $mform->addElement('textarea', 'sql', get_string('sql', 'local_reportsdash'),
             ['rows' => 16, 'cols' => 80, 'class' => 'text-monospace', 'spellcheck' => 'false']);
         $mform->setType('sql', PARAM_RAW);

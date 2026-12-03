@@ -25,7 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_reportsdash';
-$plugin->version   = 2026120300;
+$plugin->version   = 2026120301;
 $plugin->requires  = 2022112800; // Moodle 4.1 LTS.
 $plugin->supported = [401, 501];
 $plugin->maturity  = MATURITY_ALPHA;
