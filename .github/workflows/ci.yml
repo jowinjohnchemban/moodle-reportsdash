@@ -2,47 +2,73 @@ name: Moodle plugin CI
 
 on: [push, pull_request]
 
+permissions:
+  contents: read
+
 jobs:
   test:
+    name: ${{ matrix.plugin || 'local' }} · Moodle ${{ matrix.moodle-branch }} · PHP ${{ matrix.php }} · ${{ matrix.database }}${{ matrix.experimental && ' (next)' || '' }}
     runs-on: ubuntu-22.04
+    # Moodle versions newer than the plugin claims to support are tried, but do not fail the build.
+    continue-on-error: ${{ matrix.experimental == true }}
 
     services:
       postgres:
-        image: postgres:14
+        image: postgres:${{ matrix.pg || '14' }}
         env:
           POSTGRES_USER: postgres
           POSTGRES_HOST_AUTH_METHOD: trust
         ports: [5432:5432]
         options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 3
       mariadb:
-        image: mariadb:10.6
+        image: mariadb:${{ matrix.mariadb || '10.6' }}
         env:
           MYSQL_USER: root
           MYSQL_ALLOW_EMPTY_PASSWORD: "true"
           MYSQL_CHARACTER_SET_SERVER: utf8mb4
           MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
         ports: [3306:3306]
-        options: --health-cmd="mysqladmin ping" --health-interval 10s --health-timeout 5s --health-retries 3
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval 10s --health-timeout 5s --health-retries 5
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+        ports: [3307:3306]
+        options: --health-cmd="mysqladmin ping" --health-interval 10s --health-timeout 5s --health-retries 5
 
     strategy:
       fail-fast: false
       matrix:
         include:
+          # Lowest supported: Moodle 4.1 LTS on PHP 8.0.
           - {php: '8.0', moodle-branch: 'MOODLE_401_STABLE', database: pgsql}
+          - {php: '8.1', moodle-branch: 'MOODLE_401_STABLE', database: mysqli, db-port: 3307}
+          # Moodle 4.5 LTS on each database.
           - {php: '8.1', moodle-branch: 'MOODLE_405_STABLE', database: mariadb}
+          - {php: '8.2', moodle-branch: 'MOODLE_405_STABLE', database: mysqli, db-port: 3307}
+          - {php: '8.3', moodle-branch: 'MOODLE_405_STABLE', database: pgsql}
+          # Moodle 5.x.
           - {php: '8.3', moodle-branch: 'MOODLE_500_STABLE', database: pgsql}
+          - {php: '8.3', moodle-branch: 'MOODLE_501_STABLE', database: pgsql, pg: '17'}
+          - {php: '8.4', moodle-branch: 'MOODLE_501_STABLE', database: mariadb, mariadb: '11.4'}
+          - {php: '8.4', moodle-branch: 'MOODLE_501_STABLE', database: mysqli, db-port: 3307}
+          # The block, with the engine installed beside it.
+          - {php: '8.3', moodle-branch: 'MOODLE_405_STABLE', database: pgsql, plugin: block}
+          # Newer than supported: an early warning.
+          - {php: '8.4', moodle-branch: 'MOODLE_502_STABLE', database: pgsql, pg: '17', experimental: true}
+          - {php: '8.4', moodle-branch: 'MOODLE_503_STABLE', database: pgsql, pg: '17', experimental: true}
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: plugins
 
       - name: Set up PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: ${{ matrix.php }}
-          extensions: pgsql, mysqli, zip, gd, xmlrpc, soap
+          extensions: pgsql, mysqli, zip, gd, soap
           ini-values: max_input_vars=5000
           coverage: none
 
@@ -57,7 +83,16 @@ jobs:
       # Tests the engine (local_reportsdash). The block is a thin wrapper; to test it too, publish it
       # as its own repository and run this job with --plugin blocks/reportsdash after add-plugin of the local one.
       - name: Install Moodle with local_reportsdash
-        run: moodle-plugin-ci install --plugin ./plugins/local/reportsdash --db-host=127.0.0.1
+        if: ${{ matrix.plugin != 'block' }}
+        run: moodle-plugin-ci install --plugin ./plugins/local/reportsdash --db-host=127.0.0.1 --db-port=${{ matrix.db-port || '' }}
+        env:
+          DB: ${{ matrix.database }}
+          MOODLE_BRANCH: ${{ matrix.moodle-branch }}
+      - name: Install Moodle with block_reportsdash (and local_reportsdash beside it)
+        if: ${{ matrix.plugin == 'block' }}
+        run: |
+          mkdir extra && cp -r plugins/local/reportsdash extra/
+          moodle-plugin-ci install --plugin ./plugins/blocks/reportsdash --extra-plugins ./extra --db-host=127.0.0.1
         env:
           DB: ${{ matrix.database }}
           MOODLE_BRANCH: ${{ matrix.moodle-branch }}
@@ -83,7 +118,7 @@ jobs:
       # The committed amd/build is made with Moodle 4.5's Grunt; other versions' Babel may differ by a byte.
       - name: Grunt (lint, and the AMD build is up to date)
         id: grunt
-        if: ${{ !cancelled() && matrix.moodle-branch == 'MOODLE_405_STABLE' }}
+        if: ${{ !cancelled() && matrix.moodle-branch == 'MOODLE_405_STABLE' && matrix.database == 'mariadb' }}
         run: moodle-plugin-ci grunt
       - name: Build the AMD files with Grunt (when they differ)
         if: ${{ failure() && steps.grunt.outcome == 'failure' }}
@@ -91,7 +126,7 @@ jobs:
         run: npx grunt amd --force
       - name: Upload the AMD build
         if: ${{ failure() && steps.grunt.outcome == 'failure' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: amd-build
           path: moodle/local/reportsdash/amd/build
