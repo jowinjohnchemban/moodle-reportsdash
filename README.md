@@ -14,8 +14,8 @@
   <a href="https://github.com/jowinjohnchemban/moodle-reportsdash/actions/workflows/osv-scanner.yml"><img src="https://github.com/jowinjohnchemban/moodle-reportsdash/actions/workflows/osv-scanner.yml/badge.svg" alt="OSV-Scanner"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/jowinjohnchemban/moodle-reportsdash"><img src="https://api.scorecard.dev/projects/github.com/jowinjohnchemban/moodle-reportsdash/badge" alt="OpenSSF Scorecard"></a>
   <br>
-  <a href="https://github.com/jowinjohnchemban/moodle-reportsdash/releases/latest"><img src="https://img.shields.io/github/v/release/jowinjohnchemban/moodle-reportsdash?sort=semver&amp;display_name=tag" alt="Latest release"></a>
-  <a href="https://github.com/jowinjohnchemban/moodle-reportsdash/releases/latest"><img src="https://img.shields.io/github/release-date/jowinjohnchemban/moodle-reportsdash?label=released" alt="Release date"></a>
+  <a href="https://github.com/jowinjohnchemban/moodle-reportsdash/releases/latest"><img src="https://img.shields.io/github/v/release/jowinjohnchemban/moodle-reportsdash?sort=semver&amp;display_name=tag&amp;include_prereleases" alt="Latest release"></a>
+  <a href="https://github.com/jowinjohnchemban/moodle-reportsdash/releases/latest"><img src="https://img.shields.io/github/release-date-pre/jowinjohnchemban/moodle-reportsdash?label=released" alt="Release date"></a>
   <a href="version.json"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjowinjohnchemban%2Fmoodle-reportsdash%2Fmain%2Fversion.json&amp;query=%24.maturity&amp;label=maturity&amp;color=yellow" alt="Maturity"></a>
   <img src="https://img.shields.io/badge/Moodle-4.1%20%E2%80%93%205.3-f98012" alt="Moodle 4.1 to 5.3">
   <img src="https://img.shields.io/badge/PHP-8.0%20%E2%80%93%208.4-777bb4" alt="PHP 8.0 to 8.4">
