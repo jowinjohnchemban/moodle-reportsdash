@@ -43,11 +43,18 @@ jobs:
             $0 ~ "^## " v "([ ,(]|$)" {on=1; next}
             on && /^## / {exit}
             on {print}
-          ' CHANGELOG.md > notes.md
-          if [ ! -s notes.md ]; then
+          ' CHANGELOG.md > changes.md
+          if [ ! -s changes.md ]; then
             echo "::error::CHANGELOG.md has no section for ${RELEASE}"
             exit 1
           fi
+          : > notes.md
+          maturity=$(jq -r .maturity version.json)
+          if [ "${maturity}" != "MATURITY_STABLE" ]; then
+            label=$(echo "${maturity#MATURITY_}" | tr 'A-Z' 'a-z')
+            printf '> **%s.** Settings and screens may still change. Try it on a test site first.\n\n' "${label^}" >> notes.md
+          fi
+          cat changes.md >> notes.md
           cat >> notes.md <<'NOTES'
 
           ### Install
@@ -60,9 +67,9 @@ jobs:
         run: |
           gh release create "${GITHUB_REF_NAME}" dist/* \
             --repo "${GITHUB_REPOSITORY}" \
-            --title "${GITHUB_REF_NAME}" \
+            --title "ReportsDash ${RELEASE}" \
             --notes-file notes.md \
-            $( [ "$(jq -r .maturity version.json)" != "MATURITY_STABLE" ] && echo --prerelease )
+            --latest
 
   # Uploads each plugin's ZIP as a new version of its listing in the Moodle plugins directory.
   # Needs the repository secret MOODLE_MARKETPLACE_TOKEN (marketplace.moodle.com > Account settings >
