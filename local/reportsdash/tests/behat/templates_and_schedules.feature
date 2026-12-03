@@ -28,15 +28,8 @@ Feature: Dashboards from templates, pre-built reports and scheduled emails
     And I should not see "This widget could not be loaded"
 
   Scenario: Someone outside a dashboard's audience gets a plain message, not an error
-    Given I log in as "admin"
-    And I visit "/local/reportsdash/index.php"
-    And I press "New from template or file"
-    And I set the following fields to these values:
-      | Template   | Site overview |
-    And I press "Create"
-    And I log out
-    And I log in as "student1"
-    # The only dashboard on this test site, and it is not shared with anyone yet.
+    Given I log in as "student1"
+    # The Site overview made on install, shared with managers only.
     When I visit "/local/reportsdash/view.php?id=1"
     Then I should see "This dashboard is not shared with you"
     And I should not see "Site overview"

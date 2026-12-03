@@ -151,21 +151,46 @@ class transfer {
     }
 
     /**
-     * Create the sources, the dashboard and its widgets. Runs inside import()'s transaction.
+     * Create a dashboard from one of the plugin's own templates, without a user's permissions:
+     * for the dashboards made on install. Only pre-built report sources are accepted.
+     *
+     * @param array $data From templates().
+     * @param \context $context
+     * @param string $name
+     * @param int $ownerid
+     * @return dashboard
+     */
+    public static function install(array $data, \context $context, string $name, int $ownerid): dashboard {
+        global $DB;
+        $transaction = $DB->start_delegated_transaction();
+        try {
+            $dash = self::create_from($data, $context, $name, $ownerid);
+        } catch (\Throwable $e) {
+            $transaction->rollback($e);
+        }
+        $transaction->allow_commit();
+        return $dash;
+    }
+
+    /**
+     * Create the sources, the dashboard and its widgets. Runs inside a transaction.
      *
      * @param array $data
      * @param \context $context
      * @param string|null $name
+     * @param int|null $trustedowner For install(): owner of the dashboard; sources are not permission-checked.
      * @return dashboard
      */
-    protected static function create_from(array $data, \context $context, ?string $name): dashboard {
+    protected static function create_from(array $data, \context $context, ?string $name,
+            ?int $trustedowner = null): dashboard {
         global $USER;
         $sourceids = [];
         foreach ($data['sources'] ?? [] as $spec) {
             if (!is_array($spec) || !isset($spec['key'])) {
                 throw new \moodle_exception('importinvalid', 'local_reportsdash');
             }
-            $sourceids[(string)$spec['key']] = self::resolve_source($spec);
+            $sourceids[(string)$spec['key']] = $trustedowner === null ? self::resolve_source($spec)
+                : self::builtin_source($spec);
         }
 
         $info = $data['dashboard'];
@@ -175,7 +200,7 @@ class transfer {
             'description' => isset($info['description']) ? (string)$info['description'] : '',
             'descriptionformat' => (int)($info['descriptionformat'] ?? FORMAT_HTML),
             'contextid' => $context->id,
-            'ownerid' => $USER->id,
+            'ownerid' => $trustedowner ?? $USER->id,
         ]);
         $incourse = $context->contextlevel == CONTEXT_COURSE;
         $given = is_array($info['filters'] ?? null) ? $info['filters'] : ['daterange' => 1, 'course' => $incourse ? 0 : 1];
@@ -224,6 +249,25 @@ class transfer {
         $dash->set_json('layout', $layout);
         $dash->update();
         return $dash;
+    }
+
+    /**
+     * The shared source of a pre-built report, made if there is none. For install(): no permission checks.
+     *
+     * @param array $spec
+     * @return int Source id.
+     */
+    protected static function builtin_source(array $spec): int {
+        $key = (string)($spec['config']['report'] ?? '');
+        if (($spec['type'] ?? '') !== source::TYPE_BUILTIN || !registry::get($key)) {
+            throw new \moodle_exception('importinvalid', 'local_reportsdash');
+        }
+        foreach (registry::sources_for($key) as $existing) {
+            if ($existing->get('shared')) {
+                return (int)$existing->get('id');
+            }
+        }
+        return (int)registry::make_source($key)->get('id');
     }
 
     /**

@@ -104,6 +104,26 @@ class access {
     }
 
     /**
+     * Dashboards the user can view on a page: those of the context and, in a course, the site
+     * dashboards offered in every course.
+     *
+     * @param \context $context System or course context.
+     * @param int|null $userid
+     * @return dashboard[]
+     */
+    public static function dashboards_for(\context $context, ?int $userid = null): array {
+        $candidates = dashboard::get_records(['contextid' => $context->id], 'name');
+        if ($context->contextlevel == CONTEXT_COURSE) {
+            foreach (dashboard::get_records(['contextid' => SYSCONTEXTID], 'name') as $dash) {
+                if ($dash->is_in_courses()) {
+                    $candidates[] = $dash;
+                }
+            }
+        }
+        return array_values(array_filter($candidates, fn($dash) => self::can_view_dashboard($dash, $context, $userid)));
+    }
+
+    /**
      * Is the user a member of any of these cohorts?
      *
      * @param int $userid

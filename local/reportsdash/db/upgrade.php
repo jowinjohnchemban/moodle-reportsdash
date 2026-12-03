@@ -85,5 +85,12 @@ function xmldb_local_reportsdash_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026120204, 'local', 'reportsdash');
     }
 
+    if ($oldversion < 2026120300) {
+        // Dashboards that are ready to use: site overview, course overview in every course, learner dashboard.
+        \local_reportsdash\local\builtin\registry::install_sources();
+        \local_reportsdash\local\defaults::install();
+        upgrade_plugin_savepoint(true, 2026120300, 'local', 'reportsdash');
+    }
+
     return true;
 }

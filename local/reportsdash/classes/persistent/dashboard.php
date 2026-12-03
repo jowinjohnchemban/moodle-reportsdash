@@ -49,6 +49,15 @@ class dashboard extends \core\persistent {
     }
 
     /**
+     * A site dashboard offered in every course (each course sees its own data), like a course report.
+     *
+     * @return bool
+     */
+    public function is_in_courses(): bool {
+        return !$this->get_courseid() && !empty($this->get_json('settings')['incourses']);
+    }
+
+    /**
      * Properties.
      *
      * @return array

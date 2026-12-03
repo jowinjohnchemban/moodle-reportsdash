@@ -54,14 +54,14 @@ $canmanagesources = !$courseid && has_capability('local/reportsdash:managesource
 $canmanagerb = $canmanagesources && reportbuilder::available();
 $viewall = has_capability('local/reportsdash:viewall', context_system::instance());
 
-$dashboards = [];
-foreach (dashboard::get_records(['contextid' => $context->id], 'name') as $dash) {
-    if (access::can_view_dashboard($dash, $context)) {
-        $dashboards[] = $dash;
-    }
-}
-if (!$dashboards && !$cancreate && !$canmanagesql && !$canmanagesources && !$viewall) {
-    require_capability('local/reportsdash:managedashboards', $context);
+$dashboards = access::dashboards_for($context);
+$viewurl = function(dashboard $dash) use ($courseid): moodle_url {
+    return new moodle_url('/local/reportsdash/view.php', ['id' => $dash->get('id')] +
+        ($courseid && $dash->is_in_courses() ? ['courseid' => $courseid] : []));
+};
+// Nothing to choose from: go straight to the one dashboard.
+if (count($dashboards) === 1 && !$cancreate && !$canmanagesql && !$canmanagesources) {
+    redirect($viewurl(reset($dashboards)));
 }
 
 echo $OUTPUT->header();
@@ -81,7 +81,6 @@ if ($dashboards) {
     $table->head = [get_string('name'), get_string('widgets', 'local_reportsdash'), get_string('visible'),
         get_string('lastmodified'), get_string('actions')];
     foreach ($dashboards as $dash) {
-        $viewurl = new moodle_url('/local/reportsdash/view.php', ['id' => $dash->get('id')]);
         $actions = [];
         if (access::can_edit_dashboard($dash)) {
             $actions[] = $OUTPUT->action_icon(new moodle_url('/local/reportsdash/edit_dashboard.php',
@@ -94,8 +93,12 @@ if ($dashboards) {
             $actions[] = $OUTPUT->action_icon(new moodle_url('/local/reportsdash/edit_dashboard.php',
                 ['id' => $dash->get('id'), 'action' => 'delete']), new pix_icon('t/delete', get_string('delete')));
         }
+        $name = html_writer::link($viewurl($dash), format_string($dash->get('name'), true, ['context' => $context]));
+        if ($dash->is_in_courses() && !$courseid) {
+            $name .= ' ' . html_writer::span(get_string('incourses', 'local_reportsdash'), 'badge badge-info bg-info text-white');
+        }
         $table->data[] = [
-            html_writer::link($viewurl, format_string($dash->get('name'), true, ['context' => $context])),
+            $name,
             \local_reportsdash\persistent\widget::count_records(['dashid' => $dash->get('id')]),
             $dash->get('visible') ? get_string('yes') : get_string('no'),
             userdate($dash->get('timemodified'), get_string('strftimedatetimeshort', 'core_langconfig')),

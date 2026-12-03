@@ -96,6 +96,7 @@ if ($dash) {
         'description_editor' => ['text' => (string)$dash->get('description'), 'format' => $dash->get('descriptionformat')],
         'visible' => $dash->get('visible'),
         'theme' => $dash->get_theme(),
+        'incourses' => $dash->is_in_courses() ? 1 : 0,
         'filters' => $dash->get_json('filters'),
         'audiencetype' => $audiencetype,
         'audienceroles' => $roles,
@@ -121,6 +122,7 @@ if ($form->is_cancelled()) {
     $dash->set_json('filters', $filters);
     $settings = $dash->get_json('settings');
     $settings['theme'] = in_array($data->theme ?? '', dashboard::THEMES, true) ? $data->theme : 'light';
+    $settings['incourses'] = !$courseid && !empty($data->incourses) ? 1 : 0;
     $dash->set_json('settings', $settings);
     $dash->save();
 

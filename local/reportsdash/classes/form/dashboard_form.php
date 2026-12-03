@@ -72,6 +72,12 @@ class dashboard_form extends \moodleform {
         $mform->addElement('advcheckbox', 'visible', get_string('visible'));
         $mform->setDefault('visible', 1);
 
+        if (empty($this->_customdata['courseid'])) {
+            $mform->addElement('advcheckbox', 'incourses', get_string('incourses', 'local_reportsdash'),
+                get_string('incourses_label', 'local_reportsdash'));
+            $mform->addHelpButton('incourses', 'incourses', 'local_reportsdash');
+        }
+
         $filters = [];
         foreach (['daterange', 'course'] as $f) {
             $filters[] = $mform->createElement('advcheckbox', $f, '', get_string('filter_' . $f, 'local_reportsdash'));

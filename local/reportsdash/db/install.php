@@ -15,7 +15,8 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Install: make a shared source for each pre-built report, so they are ready to put on dashboards.
+ * Install: make a shared source for each pre-built report and the default dashboards, so the
+ * plugin is ready to use without any setup.
  *
  * @package    local_reportsdash
  * @copyright  2026
@@ -29,5 +30,6 @@
  */
 function xmldb_local_reportsdash_install() {
     \local_reportsdash\local\builtin\registry::install_sources();
+    \local_reportsdash\local\defaults::install();
     return true;
 }
