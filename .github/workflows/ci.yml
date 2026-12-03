@@ -34,7 +34,7 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: plugins
 
@@ -91,7 +91,7 @@ jobs:
         run: npx grunt amd --force
       - name: Upload the AMD build
         if: ${{ failure() && steps.grunt.outcome == 'failure' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: amd-build
           path: moodle/local/reportsdash/amd/build
