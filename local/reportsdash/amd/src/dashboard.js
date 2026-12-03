@@ -32,7 +32,12 @@ const FILTER_FIELDS = ['period', 'startdate', 'enddate', 'filtercourse'];
 /** Cross-filter fields: the column, the value picked and the widget it was picked in. */
 const DRILL_FIELDS = ['drillcol', 'drillval', 'drillfrom'];
 
-/** Session key that re-opens edit mode after a reload. */
+/**
+ * Session key that re-opens edit mode after a reload.
+ *
+ * @param {number|string} dashid
+ * @returns {string}
+ */
 export const resumeKey = (dashid) => `local_reportsdash_edit_${dashid}`;
 
 /**
@@ -305,7 +310,11 @@ export class Dashboard {
                 }
             }
             if (e.target.name === 'period' || e.target.name === 'filtercourse') {
-                form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', {cancelable: true}));
+                if (form.requestSubmit) {
+                    form.requestSubmit();
+                } else {
+                    form.dispatchEvent(new Event('submit', {cancelable: true}));
+                }
             }
         });
         form.addEventListener('submit', (e) => {

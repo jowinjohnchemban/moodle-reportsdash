@@ -96,6 +96,7 @@ class schedule_form extends \moodleform {
             range(1, 28),
             range(1, 28)
         ));
+        $mform->setDefault('monthday', 1);
         $mform->hideIf('monthday', 'frequency', 'neq', 'monthly');
 
         $hours = [];

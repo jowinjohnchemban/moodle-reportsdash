@@ -94,6 +94,7 @@
 
 .local-reportsdash.rd-themed .text-muted,
 .local-reportsdash.rd-themed .rd-description {
+    /* stylelint-disable-next-line declaration-no-important */
     color: var(--rd-muted, #6a737b) !important;
 }
 
@@ -343,7 +344,9 @@
         grid-template-columns: minmax(0, 1fr);
     }
     .local-reportsdash .rd-grid:not(.grid-stack) > .rd-item {
+        /* stylelint-disable-next-line declaration-no-important */
         grid-column: 1 / -1 !important;
+        /* stylelint-disable-next-line declaration-no-important */
         grid-row: auto / span var(--rd-h, 4) !important;
     }
 }
@@ -354,6 +357,7 @@
     .local-reportsdash .rd-filters button,
     .local-reportsdash .card-header .btn,
     .local-reportsdash .rd-menu {
+        /* stylelint-disable-next-line declaration-no-important */
         display: none !important;
     }
     .local-reportsdash .rd-widget {

@@ -44,7 +44,8 @@ export const paginate = (total, pageHeight, breaks = []) => {
             break;
         }
         // The lowest clean break on this page, if it keeps at least a third of a page.
-        const fits = sorted.filter((b) => b > top + pageHeight / 3 && b <= limit);
+        const from = top + pageHeight / 3;
+        const fits = sorted.filter((b) => b > from && b <= limit);
         const bottom = fits.length ? fits[fits.length - 1] : limit;
         pages.push([top, bottom]);
         top = bottom;
@@ -69,7 +70,7 @@ const num = (n) => (Math.round(n * 1000) / 1000).toString();
 const ascii = (s) => {
     const out = new Uint8Array(s.length);
     for (let i = 0; i < s.length; i++) {
-        out[i] = s.charCodeAt(i) & 0xff;
+        out[i] = s.charCodeAt(i) % 256;
     }
     return out;
 };
@@ -135,10 +136,10 @@ export const buildPdf = (image, breaks = [], title = '') => {
         offsets[id] = offset;
         const body = Array.isArray(objects[id]) ? objects[id] : [objects[id]];
         const chunk = [ascii(`${id} 0 obj\n`), ...body, ascii('\nendobj\n')];
-        chunk.forEach((c) => {
+        for (const c of chunk) {
             parts.push(c);
             offset += c.length;
-        });
+        }
     }
     const count = objects.length;
     let xref = `xref\n0 ${count}\n0000000000 65535 f \n`;

@@ -101,6 +101,8 @@ final class transfer_test extends \advanced_testcase {
      */
     public function test_import_needs_permission_and_rolls_back(): void {
         $this->resetAfterTest();
+        // The import rolls its own transaction back, which cannot happen inside the test's transaction.
+        $this->preventResetByRollback();
         [$dash] = $this->make_dashboard();
         $data = transfer::export($dash);
         $data['sources'][0]['config']['sql'] = 'SELECT id FROM {user}';

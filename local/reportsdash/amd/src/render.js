@@ -182,6 +182,7 @@ export const isEmpty = (payload) => (payload.type === 'chart' && !(payload.label
  * @param {object} payload
  * @param {object} str Strings from strings().
  * @param {string} title Widget title, for the chart's accessible name.
+ * @param {Function|null} onPick Called with the column and value when a chart point is clicked.
  * @returns {object[]} Chart.js instances created (to destroy before re-rendering).
  */
 export const renderPayload = (body, payload, str, title = '', onPick = null) => {

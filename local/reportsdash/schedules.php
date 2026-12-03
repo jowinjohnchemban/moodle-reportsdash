@@ -111,8 +111,10 @@ if ($record || $action === 'add') {
     } else if ($data = $form->get_data()) {
         $record = $record ?: new schedule(0, (object)['dashid' => $dashid, 'userid' => $USER->id]);
         $record->set_recipient_ids((array)$data->recipients);
-        foreach (['frequency', 'weekday', 'monthday', 'hour', 'daterange'] as $field) {
-            $record->set($field, $data->$field);
+        // A field hidden for the chosen frequency may not be sent: keep what was there, or the default.
+        $defaults = ['frequency' => 'weekly', 'weekday' => 1, 'monthday' => 1, 'hour' => 7, 'daterange' => 'period'];
+        foreach ($defaults as $field => $default) {
+            $record->set($field, $data->$field ?? ($record->get('id') ? $record->get($field) : $default));
         }
         $record->set('enabled', !empty($data->enabled));
         $record->set('nextrun', $record->compute_next_run(time()));

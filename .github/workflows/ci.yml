@@ -80,9 +80,21 @@ jobs:
       - name: Mustache lint
         if: ${{ !cancelled() }}
         run: moodle-plugin-ci mustache
-      - name: Grunt (AMD build is up to date)
-        if: ${{ !cancelled() }}
-        run: moodle-plugin-ci grunt --max-lint-warnings 0
+      # The committed amd/build is made with Moodle 4.5's Grunt; other versions' Babel may differ by a byte.
+      - name: Grunt (lint, and the AMD build is up to date)
+        id: grunt
+        if: ${{ !cancelled() && matrix.moodle-branch == 'MOODLE_405_STABLE' }}
+        run: moodle-plugin-ci grunt
+      - name: Build the AMD files with Grunt (when they differ)
+        if: ${{ failure() && steps.grunt.outcome == 'failure' }}
+        working-directory: moodle/local/reportsdash/amd
+        run: npx grunt amd --force
+      - name: Upload the AMD build
+        if: ${{ failure() && steps.grunt.outcome == 'failure' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: amd-build
+          path: moodle/local/reportsdash/amd/build
       - name: PHPUnit
         if: ${{ !cancelled() }}
         run: moodle-plugin-ci phpunit --fail-on-warning

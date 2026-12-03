@@ -19,7 +19,7 @@
 
     A dashboard: header (export, edit layout), filter bar and widgets on a 12-column grid.
     Widget bodies are filled in by local_reportsdash/dashboard. Each widget is also a gridstack item
-    (gs-x, gs-y, gs-w, gs-h) so the layout editor can move and resize it.
+    (data-gs-x, data-gs-y, data-gs-w, data-gs-h) so the layout editor can move and resize it.
 
     Example context (json):
     {
@@ -118,7 +118,7 @@
     {{#haswidgets}}
     <div class="rd-grid">
         {{#widgets}}
-        <div class="rd-item grid-stack-item" gs-id="{{id}}" gs-x="{{x}}" gs-y="{{y}}" gs-w="{{w}}" gs-h="{{h}}"
+        <div class="rd-item grid-stack-item" data-gs-id="{{id}}" data-gs-x="{{x}}" data-gs-y="{{y}}" data-gs-w="{{w}}" data-gs-h="{{h}}"
                 style="grid-column: {{colstart}} / span {{w}}; grid-row: {{rowstart}} / span {{h}}; --rd-h: {{h}};">
         <section class="rd-widget card grid-stack-item-content" data-widgetid="{{id}}" data-type="{{type}}"
                 aria-labelledby="rd-widget-title-{{id}}">

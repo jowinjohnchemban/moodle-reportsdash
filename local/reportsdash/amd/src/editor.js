@@ -121,11 +121,20 @@ const start = (dash, str) => {
     }
     dash.root.classList.add('rd-editing');
     gridEl.classList.add('grid-stack');
+    // The page carries the placement as valid data-gs-* attributes; gridstack reads gs-*.
+    gridEl.querySelectorAll('.grid-stack-item').forEach((item) => {
+        ['id', 'x', 'y', 'w', 'h'].forEach((k) => {
+            const value = item.getAttribute('data-gs-' + k);
+            if (value !== null && !item.hasAttribute('gs-' + k)) {
+                item.setAttribute('gs-' + k, value);
+            }
+        });
+    });
     const grid = GridStack.init({
         column: 12,
         cellHeight: CELL_HEIGHT,
         margin: MARGIN,
-        float: true,
+        'float': true,
         animate: true,
         handle: '.rd-drag',
         resizable: {handles: 'e, se, s, sw, w'},
@@ -206,6 +215,8 @@ export const openWidgetForm = (dash, widgetid) => Promise.all([strings(), getStr
             returnFocus: document.activeElement,
         });
         form.addEventListener(form.events.FORM_SUBMITTED, () => {
+            // Never resolved: the page is replaced. Tells Behat to wait for the reload.
+            M.util.js_pending('local_reportsdash/editor:reload');
             const reload = () => {
                 if (editing && window.sessionStorage) {
                     window.sessionStorage.setItem(resumeKey(dash.config.dashid), '1');
