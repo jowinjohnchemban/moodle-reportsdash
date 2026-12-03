@@ -108,7 +108,8 @@ if ($hasdate || in_array('COURSES', $used, true) || $custom) {
         return html_writer::tag('label', $label . ' ' . $input, ['class' => 'mr-2 me-2 mb-1']);
     };
     if ($hasdate) {
-        foreach (['startdate' => get_string('from'), 'enddate' => get_string('to')] as $name => $label) {
+        foreach (['startdate' => get_string('filterfrom', 'local_reportsdash'),
+            'enddate' => get_string('filterto', 'local_reportsdash')] as $name => $label) {
             echo $field($label, html_writer::empty_tag('input', ['type' => 'date', 'name' => $name,
                 'class' => 'form-control form-control-sm', 'value' => $urlparams[$name] ?? '']));
         }

@@ -66,10 +66,10 @@
     <form class="rd-filters form-inline d-flex flex-wrap align-items-end mb-3" method="get" action="{{filteraction}}">
         {{#hiddenparams}}<input type="hidden" name="{{name}}" value="{{value}}">{{/hiddenparams}}
         {{#hasdaterange}}
-        <label class="mr-2 me-2 mb-1">{{#str}}from{{/str}}
+        <label class="mr-2 me-2 mb-1">{{#str}}filterfrom, local_reportsdash{{/str}}
             <input class="form-control form-control-sm ml-1 ms-1" type="date" name="startdate" value="{{startdate}}">
         </label>
-        <label class="mr-2 me-2 mb-1">{{#str}}to{{/str}}
+        <label class="mr-2 me-2 mb-1">{{#str}}filterto, local_reportsdash{{/str}}
             <input class="form-control form-control-sm ml-1 ms-1" type="date" name="enddate" value="{{enddate}}">
         </label>
         {{/hasdaterange}}
