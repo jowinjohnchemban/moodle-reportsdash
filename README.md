@@ -10,6 +10,9 @@
 
 <p align="center">
   <a href="https://github.com/jowinjohnchemban/moodle-reportsdash/actions/workflows/ci.yml"><img src="https://github.com/jowinjohnchemban/moodle-reportsdash/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/jowinjohnchemban/moodle-reportsdash/actions/workflows/codeql.yml"><img src="https://github.com/jowinjohnchemban/moodle-reportsdash/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a>
+  <a href="https://github.com/jowinjohnchemban/moodle-reportsdash/actions/workflows/osv-scanner.yml"><img src="https://github.com/jowinjohnchemban/moodle-reportsdash/actions/workflows/osv-scanner.yml/badge.svg" alt="OSV-Scanner"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/jowinjohnchemban/moodle-reportsdash"><img src="https://api.scorecard.dev/projects/github.com/jowinjohnchemban/moodle-reportsdash/badge" alt="OpenSSF Scorecard"></a>
   <img src="https://img.shields.io/badge/Moodle-4.1%20%E2%80%93%205.x-f98012" alt="Moodle 4.1 to 5.x">
   <img src="https://img.shields.io/badge/PHP-8.0%20%E2%80%93%208.3-777bb4" alt="PHP 8.0 to 8.3">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL%20v3-blue" alt="GPL v3"></a>

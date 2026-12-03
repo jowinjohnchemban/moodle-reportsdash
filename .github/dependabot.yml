@@ -1,0 +1,23 @@
+version: 2
+updates:
+  # Actions used by the workflows.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci
+
+  # The standalone AMD build tools (Babel, Terser) and the vendored Chart.js / gridstack versions.
+  - package-ecosystem: npm
+    directory: /tools
+    schedule:
+      interval: weekly
+    groups:
+      build-tools:
+        patterns: ['@babel/*', 'terser']
+    commit-message:
+      prefix: build

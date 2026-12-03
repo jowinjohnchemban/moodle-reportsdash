@@ -1,0 +1,6 @@
+name: CodeQL config
+# Third-party libraries and generated files are not ours to fix.
+paths-ignore:
+  - local/reportsdash/amd/build
+  - local/reportsdash/amd/src/vendor
+  - '**/*.min.js'
