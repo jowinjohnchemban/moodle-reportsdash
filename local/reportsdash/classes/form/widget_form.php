@@ -87,6 +87,10 @@ class widget_form extends \core_form\dynamic_form {
         $mform->setType('title', PARAM_TEXT);
         $mform->addRule('title', get_string('maximumchars', '', 255), 'maxlength', 255, 'client');
 
+        $mform->addElement('textarea', 'note', get_string('widgetnote', 'local_reportsdash'), ['rows' => 2, 'cols' => 50]);
+        $mform->setType('note', PARAM_TEXT);
+        $mform->addHelpButton('note', 'widgetnote', 'local_reportsdash');
+
         $types = [];
         foreach (widget::TYPES as $t) {
             $types[$t] = $s('widget_' . $t);

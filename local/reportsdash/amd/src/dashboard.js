@@ -242,7 +242,7 @@ export class Dashboard {
             const url = new URL(window.location.href);
             setParams(url);
             window.history.replaceState(null, '', url.toString());
-            this.root.querySelectorAll('a[data-action="csv"]').forEach((a) => {
+            this.root.querySelectorAll('a[data-action="csv"], a[data-action="excel"]').forEach((a) => {
                 const link = new URL(a.href, window.location.href);
                 setParams(link);
                 a.href = link.toString();
@@ -377,7 +377,15 @@ export class Dashboard {
                 return;
             }
             const action = button.dataset.action;
-            if (action.startsWith('export-')) {
+            if (action === 'info') {
+                // Touch screens have no hover title: show the note under the header instead.
+                e.preventDefault();
+                const note = button.closest('.rd-widget').querySelector('[data-region="info"]');
+                if (note) {
+                    note.hidden = !note.hidden;
+                    button.setAttribute('aria-expanded', note.hidden ? 'false' : 'true');
+                }
+            } else if (action.startsWith('export-')) {
                 e.preventDefault();
                 import('local_reportsdash/export')
                     .then((m) => m.exportDashboard(this, action.substring(7)))

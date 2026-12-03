@@ -224,4 +224,32 @@ final class editor_test extends \advanced_testcase {
         $this->setUser($outsider);
         $this->assertFalse(access::can_view_dashboard($dash, $context));
     }
+
+    /**
+     * The info tip shows the widget's note, else its source's description; the menu offers CSV and Excel.
+     */
+    public function test_widget_info_and_menu(): void {
+        global $PAGE;
+        $this->resetAfterTest();
+        [$src, $dash] = $this->make_fixture();
+        $src->set('description', '<p>Every course but the front page.</p>');
+        $src->update();
+
+        $plain = widget_editor::save($dash, null, $this->form($src->get('id')));
+        $noted = widget_editor::save(new dashboard($dash->get('id')), null,
+            $this->form($src->get('id'), ['title' => 'Noted', 'note' => 'Counted once a day.']));
+        $this->assertSame('Counted once a day.',
+            widget_editor::form_data(new dashboard($dash->get('id')), $noted)['note']);
+
+        $output = new \local_reportsdash\output\dashboard(new dashboard($dash->get('id')), SITEID, [],
+            new \moodle_url('/local/reportsdash/view.php', ['id' => $dash->get('id')]));
+        $widgets = [];
+        foreach ($output->export_for_template($PAGE->get_renderer('core'))['widgets'] as $w) {
+            $widgets[(int)$w['id']] = $w;
+        }
+        $this->assertSame('Every course but the front page.', $widgets[(int)$plain->get('id')]['info']);
+        $this->assertSame('Counted once a day.', $widgets[(int)$noted->get('id')]['info']);
+        $this->assertTrue($widgets[(int)$plain->get('id')]['hasmenu']);
+        $this->assertStringContainsString('format=excel', $widgets[(int)$plain->get('id')]['excelurl']);
+    }
 }

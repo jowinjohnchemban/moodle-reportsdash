@@ -155,6 +155,7 @@ class widget_editor {
                 'suffix' => clean_param((string)$f('kpisuffix', ''), PARAM_TEXT),
                 'compare' => !empty($f('kpicompare', 0)),
             ],
+            'note' => trim(clean_param((string)$f('note', ''), PARAM_TEXT)),
             'text' => is_array($text) ? (string)($text['text'] ?? '') : '',
             'textformat' => is_array($text) ? (int)($text['format'] ?? FORMAT_HTML) : FORMAT_HTML,
         ];
@@ -197,6 +198,7 @@ class widget_editor {
             'kpisuffix' => $kpi['suffix'] ?? '',
             'kpicompare' => !empty($kpi['compare']),
             'text_editor' => ['text' => $config['text'] ?? '', 'format' => $config['textformat'] ?? FORMAT_HTML],
+            'note' => $config['note'] ?? '',
             'w' => $pos['w'],
             'h' => $pos['h'],
         ];

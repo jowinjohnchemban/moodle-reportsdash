@@ -131,6 +131,7 @@ class dashboard implements \renderable, \templatable {
             $this->courseid && $this->courseid != SITEID ? \context_course::instance($this->courseid) : $context);
 
         $widgets = [];
+        $sourceinfo = [];
         foreach ($dash->get_placed_widgets() as $placed) {
             $w = $placed['widget'];
             if ($this->onlywidget && (int)$w->get('id') !== $this->onlywidget) {
@@ -151,6 +152,18 @@ class dashboard implements \renderable, \templatable {
                 'canedit' => $canedit,
                 'canexport' => $canexport && $w->get('type') !== 'text',
             ];
+            // The tip: the widget's own note, else what its data source says it shows.
+            $sourceid = (int)$w->get('sourceid');
+            if (!$item['istext'] && $sourceid && !array_key_exists($sourceid, $sourceinfo)) {
+                $src = \local_reportsdash\persistent\source::get_record(['id' => $sourceid]);
+                $sourceinfo[$sourceid] = $src ? trim(html_to_text(format_text((string)$src->get('description'),
+                    FORMAT_HTML, ['context' => $context]), 0, false)) : '';
+            }
+            $note = trim((string)($config['note'] ?? ''));
+            // Plain text: the template escapes it.
+            $item['info'] = $note !== '' ? format_string($note, true, ['context' => $context, 'escape' => false])
+                : ($item['istext'] ? '' : ($sourceinfo[$sourceid] ?? ''));
+            $item['hasmenu'] = $canedit || $item['canexport'];
             if ($item['istext']) {
                 $item['text'] = format_text($config['text'] ?? '', $config['textformat'] ?? FORMAT_HTML, ['context' => $context]);
             }
@@ -162,6 +175,7 @@ class dashboard implements \renderable, \templatable {
             if ($item['canexport']) {
                 $params = ['widgetid' => $w->get('id'), 'courseid' => $this->courseid] + $this->filter_params();
                 $item['exporturl'] = (new \moodle_url('/local/reportsdash/export.php', $params + ['format' => 'csv']))->out(false);
+                $item['excelurl'] = (new \moodle_url('/local/reportsdash/export.php', $params + ['format' => 'excel']))->out(false);
             }
             $widgets[] = $item;
         }

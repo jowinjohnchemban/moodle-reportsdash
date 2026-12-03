@@ -165,7 +165,42 @@
     margin: 0;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    /* Visible so the widget menu can open past the card; the body scrolls instead. */
+    overflow: visible;
+}
+
+.local-reportsdash .rd-widget .card-header {
+    gap: .25rem;
+}
+
+.local-reportsdash .rd-info .icon {
+    margin: 0;
+    opacity: .7;
+}
+
+.local-reportsdash .rd-menu-toggle {
+    font-size: 1.25rem;
+    line-height: 1;
+    color: inherit;
+    text-decoration: none;
+}
+
+.local-reportsdash .rd-menu .dropdown-menu {
+    z-index: 1040;
+}
+
+.local-reportsdash .rd-customdates {
+    display: inline-flex;
+    flex-wrap: wrap;
+}
+
+.local-reportsdash .rd-customdates[hidden],
+.local-reportsdash .rd-apply[hidden] {
+    display: none;
+}
+
+.local-reportsdash .rd-infotext {
+    white-space: pre-line;
 }
 
 .local-reportsdash .rd-grid:not(.grid-stack) > .rd-item > .rd-widget {
@@ -196,7 +231,7 @@
 }
 
 .local-reportsdash .grid-stack > .grid-stack-item > .grid-stack-item-content {
-    overflow: hidden;
+    overflow: visible;
 }
 
 /* Widget editor: live preview. */
@@ -281,7 +316,8 @@
     .local-reportsdash .rd-actions,
     .local-reportsdash .rd-filters,
     .local-reportsdash .rd-filters button,
-    .local-reportsdash .card-header .btn {
+    .local-reportsdash .card-header .btn,
+    .local-reportsdash .rd-menu {
         display: none !important;
     }
     .local-reportsdash .rd-widget {

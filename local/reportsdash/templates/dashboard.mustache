@@ -73,7 +73,7 @@
                 {{#periods}}<option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>{{/periods}}
             </select>
         </label>
-        <span class="rd-customdates d-inline-flex flex-wrap" data-region="customdates" {{^iscustom}}hidden{{/iscustom}}>
+        <span class="rd-customdates" data-region="customdates" {{^iscustom}}hidden{{/iscustom}}>
             <label class="mr-2 me-2 mb-1">{{#str}}filterfrom, local_reportsdash{{/str}}
                 <input class="form-control form-control-sm ml-1 ms-1" type="date" name="startdate" value="{{startdate}}">
             </label>
@@ -104,16 +104,35 @@
         <section class="rd-widget card grid-stack-item-content" data-widgetid="{{id}}" data-type="{{type}}"
                 aria-labelledby="rd-widget-title-{{id}}">
             <div class="card-header rd-drag d-flex align-items-center py-2">
-                <h3 class="h6 mb-0 flex-grow-1 text-truncate" id="rd-widget-title-{{id}}">{{title}}</h3>
-                {{#canexport}}
-                <a class="btn btn-link btn-sm p-0 ml-2 ms-2" href="{{exporturl}}" data-action="csv" title="{{#str}}exportcsv, local_reportsdash{{/str}}">{{#pix}}t/download, core, {{#str}}exportcsv, local_reportsdash{{/str}}{{/pix}}</a>
-                <button type="button" class="btn btn-link btn-sm p-0 ml-2 ms-2 rd-png" data-action="png" title="{{#str}}exportpng, local_reportsdash{{/str}}" hidden>{{#pix}}i/export, core, {{#str}}exportpng, local_reportsdash{{/str}}{{/pix}}</button>
-                {{/canexport}}
-                {{#canedit}}
-                <a class="btn btn-link btn-sm p-0 ml-2 ms-2" href="{{editurl}}" data-action="editwidget" title="{{#str}}edit{{/str}}">{{#pix}}t/edit, core, {{#str}}edit{{/str}}{{/pix}}</a>
-                <a class="btn btn-link btn-sm p-0 ml-2 ms-2" href="{{deleteurl}}" title="{{#str}}delete{{/str}}">{{#pix}}t/delete, core, {{#str}}delete{{/str}}{{/pix}}</a>
-                {{/canedit}}
+                <h3 class="h6 mb-0 text-truncate" id="rd-widget-title-{{id}}">{{title}}</h3>
+                {{#info}}
+                <button type="button" class="btn btn-link btn-sm p-0 ml-1 ms-1 rd-info" data-action="info"
+                        title="{{info}}" aria-label="{{#str}}aboutwidget, local_reportsdash, {{title}}{{/str}}"
+                        aria-describedby="rd-widget-info-{{id}}" aria-expanded="false">{{#pix}}i/info, core{{/pix}}</button>
+                <span class="sr-only visually-hidden" id="rd-widget-info-{{id}}">{{info}}</span>
+                {{/info}}
+                <span class="flex-grow-1"></span>
+                {{#hasmenu}}
+                <div class="dropdown rd-menu ml-2 ms-2">
+                    <button type="button" class="btn btn-link btn-sm p-0 px-1 rd-menu-toggle" data-toggle="dropdown" data-bs-toggle="dropdown"
+                            aria-haspopup="true" aria-expanded="false" title="{{#str}}widgetactions, local_reportsdash{{/str}}"
+                            aria-label="{{#str}}widgetactionsfor, local_reportsdash, {{title}}{{/str}}">&#8942;</button>
+                    <div class="dropdown-menu dropdown-menu-right dropdown-menu-end">
+                        {{#canexport}}
+                        <a class="dropdown-item" href="{{exporturl}}" data-action="csv">{{#str}}downloadcsv, local_reportsdash{{/str}}</a>
+                        <a class="dropdown-item" href="{{excelurl}}" data-action="excel">{{#str}}downloadexcel, local_reportsdash{{/str}}</a>
+                        <button type="button" class="dropdown-item rd-png" data-action="png" hidden>{{#str}}exportpng, local_reportsdash{{/str}}</button>
+                        {{/canexport}}
+                        {{#canedit}}
+                        {{#canexport}}<div class="dropdown-divider"></div>{{/canexport}}
+                        <a class="dropdown-item" href="{{editurl}}" data-action="editwidget">{{#str}}editwidget, local_reportsdash{{/str}}</a>
+                        <a class="dropdown-item text-danger" href="{{deleteurl}}">{{#str}}deletewidget, local_reportsdash{{/str}}</a>
+                        {{/canedit}}
+                    </div>
+                </div>
+                {{/hasmenu}}
             </div>
+            {{#info}}<div class="rd-infotext small text-muted px-3 pt-2" data-region="info" hidden>{{info}}</div>{{/info}}
             <div class="card-body rd-body p-2">
                 {{#istext}}<div class="rd-text">{{{text}}}</div>{{/istext}}
                 {{^istext}}<div class="rd-loading text-center text-muted py-4">{{#pix}}i/loading, core, {{#str}}loading, local_reportsdash{{/str}}{{/pix}}</div>{{/istext}}

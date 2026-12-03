@@ -181,9 +181,12 @@ const metaLine = (dash, str) => {
     const parts = [str.exportedon.replace('{$a}', new Date().toLocaleString(document.documentElement.lang || undefined))];
     const form = dash.root.querySelector('.rd-filters');
     if (form) {
+        const period = form.elements.period;
         const start = form.elements.startdate ? form.elements.startdate.value : '';
         const end = form.elements.enddate ? form.elements.enddate.value : '';
-        if (start || end) {
+        if (period && period.value !== 'custom') {
+            parts.push(period.options[period.selectedIndex].textContent);
+        } else if (start || end) {
             parts.push(`${start || '…'} – ${end || '…'}`);
         }
         const course = form.elements.filtercourse;
