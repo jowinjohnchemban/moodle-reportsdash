@@ -65,7 +65,7 @@ $urlparams = ['id' => $id];
 if (!$dash->get_courseid() && $courseid != SITEID) {
     $urlparams['courseid'] = $courseid;
 }
-foreach (['startdate', 'enddate', 'filtercourse'] as $p) {
+foreach (['period', 'startdate', 'enddate', 'filtercourse'] as $p) {
     $v = optional_param($p, '', PARAM_RAW_TRIMMED);
     if ($v !== '' && $v !== '0') {
         $urlparams[$p] = $v;

@@ -211,6 +211,78 @@ class runner {
     }
 
     /**
+     * The rows behind a widget, with the filters of a request (filter bar names or f_<name>) and its
+     * cross-filter. Access is the caller's to check.
+     *
+     * @param widget $widget
+     * @param int $courseid Resolved course id (SITEID on the site).
+     * @param array $raw Filters as in the request, before normalise_filters().
+     * @return dataset
+     */
+    public static function widget_dataset(widget $widget, int $courseid, array $raw): dataset {
+        $record = new source($widget->get('sourceid'));
+        $normal = self::normalise_filters($raw);
+        $filters = self::clean_filters($normal, source_impl::create($record));
+        $ds = self::get_dataset($record, self::context_vars($courseid, $filters), $filters);
+        return self::apply_drill($ds, self::drill_of($normal), (int)$widget->get('id'));
+    }
+
+    /**
+     * Rows whose cells contain the text, ignoring case. Timestamps match as the user sees them.
+     *
+     * @param dataset $ds
+     * @param string $search
+     * @return dataset
+     */
+    public static function search_rows(dataset $ds, string $search): dataset {
+        $search = \core_text::strtolower(trim($search));
+        if ($search === '') {
+            return $ds;
+        }
+        $copy = clone $ds;
+        $copy->rows = array_values(array_filter($ds->rows, function($row) use ($ds, $search) {
+            foreach ($ds->columns as $col) {
+                $value = $row[$col['name']] ?? '';
+                if ($col['type'] === dataset::TYPE_TIMESTAMP && $value) {
+                    $value = userdate((int)$value, get_string('strftimedatetimeshort', 'core_langconfig'));
+                }
+                if (\core_text::strpos(\core_text::strtolower((string)$value), $search) !== false) {
+                    return true;
+                }
+            }
+            return false;
+        }));
+        return $copy;
+    }
+
+    /**
+     * Rows sorted by one column: numbers and times by value, text in natural order; empty cells last.
+     *
+     * @param dataset $ds
+     * @param string $column
+     * @param bool $desc
+     * @return dataset
+     */
+    public static function sort_rows(dataset $ds, string $column, bool $desc = false): dataset {
+        $type = $ds->type_of($column);
+        if ($type === null) {
+            return $ds;
+        }
+        $numeric = $type !== dataset::TYPE_TEXT;
+        $copy = clone $ds;
+        usort($copy->rows, function($a, $b) use ($column, $numeric, $desc) {
+            $x = $a[$column] ?? null;
+            $y = $b[$column] ?? null;
+            if ($x === null || $x === '' || $y === null || $y === '') {
+                return ($x === null || $x === '') <=> ($y === null || $y === '');
+            }
+            $cmp = $numeric ? ((float)$x <=> (float)$y) : strnatcasecmp((string)$x, (string)$y);
+            return $desc ? -$cmp : $cmp;
+        });
+        return $copy;
+    }
+
+    /**
      * Keep only filters the source uses, with clean values. A chosen course must be one the user can see.
      *
      * @param array $raw Name => value from the request (names case-insensitive).

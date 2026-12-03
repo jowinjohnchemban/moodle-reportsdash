@@ -119,6 +119,7 @@
                             aria-label="{{#str}}widgetactionsfor, local_reportsdash, {{title}}{{/str}}">&#8942;</button>
                     <div class="dropdown-menu dropdown-menu-right dropdown-menu-end">
                         {{#canexport}}
+                        <a class="dropdown-item" href="{{detailsurl}}" data-action="details">{{#str}}viewdetails, local_reportsdash{{/str}}</a>
                         <a class="dropdown-item" href="{{exporturl}}" data-action="csv">{{#str}}downloadcsv, local_reportsdash{{/str}}</a>
                         <a class="dropdown-item" href="{{excelurl}}" data-action="excel">{{#str}}downloadexcel, local_reportsdash{{/str}}</a>
                         <button type="button" class="dropdown-item rd-png" data-action="png" hidden>{{#str}}exportpng, local_reportsdash{{/str}}</button>

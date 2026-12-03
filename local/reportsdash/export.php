@@ -78,13 +78,12 @@ foreach (array_merge(['period', 'startdate', 'enddate', 'filtercourse'], runner:
         $raw[$name] = $value;
     }
 }
-$raw = runner::normalise_filters($raw);
-
-$impl = source_impl::create($record);
-$filters = runner::clean_filters($raw, $impl);
-$ds = runner::get_dataset($record, runner::context_vars($courseid, $filters), $filters);
 if ($widgetid) {
-    $ds = runner::apply_drill($ds, runner::drill_of($raw), $widgetid);
+    $ds = runner::widget_dataset($widget, $courseid, $raw);
+} else {
+    $raw = runner::normalise_filters($raw);
+    $filters = runner::clean_filters($raw, source_impl::create($record));
+    $ds = runner::get_dataset($record, runner::context_vars($courseid, $filters), $filters);
 }
 
 $columns = $ds->column_names();

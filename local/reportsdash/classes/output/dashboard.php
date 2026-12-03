@@ -176,6 +176,9 @@ class dashboard implements \renderable, \templatable {
                 $params = ['widgetid' => $w->get('id'), 'courseid' => $this->courseid] + $this->filter_params();
                 $item['exporturl'] = (new \moodle_url('/local/reportsdash/export.php', $params + ['format' => 'csv']))->out(false);
                 $item['excelurl'] = (new \moodle_url('/local/reportsdash/export.php', $params + ['format' => 'excel']))->out(false);
+                $item['detailsurl'] = (new \moodle_url('/local/reportsdash/details.php',
+                    ['widgetid' => $w->get('id')] + ($this->courseid != SITEID ? ['courseid' => $this->courseid] : [])
+                    + $this->filter_params()))->out(false);
             }
             $widgets[] = $item;
         }

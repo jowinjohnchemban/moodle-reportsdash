@@ -242,7 +242,7 @@ export class Dashboard {
             const url = new URL(window.location.href);
             setParams(url);
             window.history.replaceState(null, '', url.toString());
-            this.root.querySelectorAll('a[data-action="csv"], a[data-action="excel"]').forEach((a) => {
+            this.root.querySelectorAll('a[data-action="csv"], a[data-action="excel"], a[data-action="details"]').forEach((a) => {
                 const link = new URL(a.href, window.location.href);
                 setParams(link);
                 a.href = link.toString();
