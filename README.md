@@ -1,6 +1,6 @@
 # Configurable reports and dashboards for Moodle
 
-Turn any data in Moodle into reports, then arrange those reports as charts, number tiles and tables on dashboards, like a monitoring console. Each dashboard is shared by role. Works on Moodle 4.1 LTS to 5.x, with charts drawn on `<canvas>` by Chart.js.
+A free, open-source analytics dashboard for Moodle in the spirit of Edwiser Reports, ready to use on install, plus full control: design your own dashboards and feed them from your own SQL. Turn any data in Moodle into reports, then arrange those reports as charts, number tiles and tables on dashboards, like a monitoring console. Each dashboard is shared by role. Works on Moodle 4.1 LTS to 5.x, with charts drawn on `<canvas>` by Chart.js.
 
 It brings together what people use from **Configurable Reports** (custom SQL with `%%PLACEHOLDERS%%`, filters, export), **Edwiser Reports** (ready-made activity, completion and grade reports on interactive dashboards, emailed on a schedule) and **Dash** (blocks that embed data on course pages). Custom reports without SQL can also come from Moodle's core Report builder.
 
@@ -15,9 +15,17 @@ The block is optional: dashboards open on their own pages without it. The split 
 
 Copy `local/reportsdash` to `<moodle>/local/reportsdash` and `blocks/reportsdash` to `<moodle>/blocks/reportsdash`, then visit *Site administration > Notifications*. The compiled JavaScript (`amd/build`) is included.
 
-Open **Site administration > Reports > Configurable reports and dashboards**. Teachers with "Create dashboards and edit your own" see **Dashboards** in the course's navigation.
+Three dashboards are ready as soon as the plugin is installed:
 
-To start quickly, press **New from template or file** and pick *Site overview*, or *Course overview* in a course. The activity reports fill in after the *Summarise activity for reports* task has run once (nightly; the first run reads the last 30 days of the standard log).
+| Dashboard | Who sees it | Where |
+|---|---|---|
+| Site overview | managers | *Site administration > Reports > Configurable reports and dashboards*, and *Dashboards* in the profile's Reports section |
+| Course overview | managers and teachers | *Dashboards* in every course's navigation, with that course's data |
+| My learning | everyone | *Dashboards* in the profile's Reports section |
+
+Change, share or delete them like any other dashboard; a deleted one is not made again. Someone with only one dashboard to open goes straight to it.
+
+The activity reports read a summary of the log made each night by the *Summarise activity for reports* task (the first run reads the last 30 days). Until then those dashboards say the figures are being prepared, and administrators can press **Prepare now** to make the summary straight away.
 
 ## How it fits together
 
@@ -46,15 +54,17 @@ Source (SQL, pre-built or      ->  Dataset  ->  Transform  ->  Widget  ->  Dashb
   The activity reports read a daily summary (events and time spent per user, course and day), built each night from the standard log by the *Summarise activity for reports* task, so they never scan the log. Time spent counts the gaps between a user's actions that are shorter than the session timeout setting (30 minutes by default); actions done while logged in as someone else are left out.
 - **Transform**: runs per widget, in PHP, on the source's rows. It groups by a dimension, buckets dates (day, week, month, year, with empty periods filled), aggregates (count, sum, avg, min, max), splits into one series per value, sorts, and keeps the top N plus "Other".
 - **Widgets**:
-  - Charts: bar, horizontal bar, stacked bar, line, area, pie, doughnut, radar, polar area, scatter, bubble, and bar plus line. Each chart has a hidden data table for screen readers and a PNG download.
-  - Number tiles: optional change against the previous period, and a sparkline.
+  - Charts: bar, horizontal bar, stacked bar, line, area, pie, doughnut, radar, polar area, scatter, bubble, and bar plus line. Each chart has a hidden data table for screen readers.
+  - Number tiles: an icon (chosen, or picked from the title), the number, a green or red ▲▼ change against the previous period, and a sparkline.
   - Tables and text.
-- **Dashboard**: widgets sit at `{x, y, w, h}` on a 12-column CSS grid, one column on phones. A date-range filter and a course filter apply to every widget whose SQL uses them. Applying the filters redraws the widgets without reloading the page and keeps the values in the URL, so a filtered view can be bookmarked or shared.
+  - Each widget has an ⓘ tip (its own note, or what its source shows) and a ⋮ menu: *View details*, *Download CSV*, *Download Excel*, *Download chart image*, and for editors *Edit widget* and *Delete widget*.
+  - *View details* opens the rows behind a widget as a table to search, sort by any column and page through, with the dashboard's filters.
+- **Dashboard**: widgets sit at `{x, y, w, h}` on a 12-column CSS grid, one column on phones. The **Period** list (last 7, 30 or 90 days, this year, all time, or custom dates) and the course filter apply at once to every widget whose source uses them. Each dashboard opens with its own default period (last 30 days unless changed); a dashboard in a block shows that period. The filters stay in the URL, so a filtered view can be bookmarked or shared, and a link with a named period keeps meaning "the last 7 days".
 - **Canvas editor**: *Edit layout* turns the grid into a canvas (gridstack.js): drag widgets by their title bar and resize them from the edges. Each change is saved straight away. *Add widget* and the edit button open the widget editor in a dialogue, with a live preview of the widget and the source's columns, which can be clicked into the fields.
 - **Cross-filtering**: click a bar, a slice or a text cell to show only that value in every other widget whose source has the same column, number tiles and downloads included. A chip above the grid shows the filter and removes it; the filter is kept in the URL.
 - **Looks**: the site theme, a dark console look for wall screens, or as the viewer's device is set. Charts switch to dark colour steps on dark cards.
 - **Audiences**: everyone who can see the page the dashboard is on, users holding chosen roles there, or members of chosen cohorts.
-- **Dashboard export**: the whole dashboard, with the current filters, as an image (PNG), a PDF (A4 landscape, page breaks between rows of widgets), a standalone HTML file (charts as images, with their data tables), or printed. The export is made in the browser and needs the `export` capability.
+- **Dashboard export**: the header's **Download** menu gives the whole dashboard, with the current filters, as an image (PNG), a PDF (A4 landscape, page breaks between rows of widgets), a standalone web page (charts as images, with their data tables), or printed, and for editors *Email on a schedule*. The export is made in the browser and needs the `export` capability.
 - **Templates, import and export**: start a dashboard from a template (site overview, course overview, a learner dashboard), or from a JSON file downloaded from any dashboard on this or another site. Sources in the file are matched to existing ones the importer may use, or created when they have the right permission; a failed import leaves nothing behind. Audiences are not in the file, so an imported dashboard is seen only by its editors at first. Someone who may only use a shared SQL source exports it without its query.
 - **Scheduled emails**: daily, weekly or monthly, at a chosen hour, with the data of the period since the previous email or all data. Each recipient's email is made with their own permissions: those who cannot view the dashboard get nothing, `%%USERID%%` is theirs, and only those with the `export` capability get the data as CSV files in a zip. The email lists each widget's figures and links to the dashboard.
 - **Caching**: results go in the MUC cache under a hash of the *final* SQL and parameters. Two viewers share an entry only when their queries are identical, so `%%USERID%%` queries are never shared.
@@ -93,4 +103,5 @@ Pre-built reports that list users (time spent, learner progress) show everyone i
 
 - **Phase 1: foundation (done).** SQL sources, the transform engine, chart, number, table and text widgets, a fixed grid, date and course filters, caching, data export, the block, privacy and tests.
 - **Phase 2: canvas editor (done).** Drag and resize widgets with gridstack.js, a widget editor dialogue with live preview, filters kept in the URL without reloading, Report builder reports as sources, cohort audiences, and export of a whole dashboard as PNG, PDF, HTML or print.
-- **Phase 3: analytics (this release).** Ten pre-built reports that need no SQL, a nightly activity summary for active users and time spent, dashboard templates, JSON import and export, scheduled emails, cross-filtering, and a dark look.
+- **Phase 3: analytics (done).** Ten pre-built reports that need no SQL, a nightly activity summary for active users and time spent, dashboard templates, JSON import and export, scheduled emails, cross-filtering, and a dark look.
+- **UX (this release).** Dashboards ready on install (site, every course, learners), the Period filter that applies at once, the widget menu and tip, View details, the Download menu, icons on number tiles, and a notice while activity figures are being prepared.
