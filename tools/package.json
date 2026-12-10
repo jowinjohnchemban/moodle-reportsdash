@@ -7,7 +7,7 @@
     "@babel/preset-env": "8.1.4",
     "@babel/plugin-transform-modules-amd": "8.1.4",
     "terser": "5.51.4",
-    "chart.js": "4.6.2",
+    "chart.js": "4.6.3",
     "gridstack": "14.1.1"
   }
 }
