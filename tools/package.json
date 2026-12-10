@@ -3,9 +3,9 @@
   "private": true,
   "description": "Build AMD modules for local_reportsdash outside a Moodle checkout.",
   "devDependencies": {
-    "@babel/core": "8.1.4",
-    "@babel/preset-env": "8.1.4",
-    "@babel/plugin-transform-modules-amd": "8.1.4",
+    "@babel/core": "8.1.5",
+    "@babel/preset-env": "8.1.5",
+    "@babel/plugin-transform-modules-amd": "8.1.5",
     "terser": "5.51.4",
     "chart.js": "4.6.2",
     "gridstack": "14.1.1"
