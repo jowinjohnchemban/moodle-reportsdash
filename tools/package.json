@@ -8,6 +8,6 @@
     "@babel/plugin-transform-modules-amd": "8.1.4",
     "terser": "5.51.4",
     "chart.js": "4.6.2",
-    "gridstack": "14.1.1"
+    "gridstack": "14.1.2"
   }
 }

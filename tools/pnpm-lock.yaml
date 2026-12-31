@@ -21,8 +21,8 @@ importers:
         specifier: 4.6.2
         version: 4.6.2
       gridstack:
-        specifier: 14.1.1
-        version: 14.1.1
+        specifier: 14.1.2
+        version: 14.1.2
       terser:
         specifier: 5.51.4
         version: 5.51.4
@@ -584,8 +584,8 @@ packages:
     resolution: {integrity: sha512-3hN7NaskYvMDLQY55gnW3NQ+mesEAepTqlg+VEbj7zzqEMBVNhzcGYYeqFo/TlYz6eQiFcp1HcsCZO+nGgS8zg==}
     engines: {node: '>=6.9.0'}
 
-  gridstack@14.1.1:
-    resolution: {integrity: sha512-7oxosr/htheY2QCgONtyMt/lQAS0z/34aQpib7X/VEDTWsINIiJQ/aI7+yVAvoW1GI7BhRBlbo/gXlXhLM/LOg==}
+  gridstack@14.1.2:
+    resolution: {integrity: sha512-kOFAayEKX77ogBPUmDwdoYeAb57f/Ma+8C4U6zUu8XCEWV53Ow759HR3aIcK6yQE41R5xMs3oMdcEhdEdAQcQA==}
 
   import-meta-resolve@4.2.0:
     resolution: {integrity: sha512-Iqv2fzaTQN28s/FwZAoFq0ZSs/7hMAHJVX+w8PZl3cY19Pxk6jFFalxQoIfW2826i/fDLXv8IiEZRIT0lDuWcg==}
@@ -1296,7 +1296,7 @@ snapshots:
 
   gensync@1.0.0-beta.2: {}
 
-  gridstack@14.1.1: {}
+  gridstack@14.1.2: {}
 
   import-meta-resolve@4.2.0: {}
 
